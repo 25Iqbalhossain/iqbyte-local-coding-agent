@@ -1,0 +1,3 @@
+[console_scripts]
+coder = coder.cli:app
+iqbyte = coder.cli:app

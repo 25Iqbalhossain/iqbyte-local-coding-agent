@@ -1,0 +1,9 @@
+typer
+rich
+openai
+pydantic
+pydantic-settings
+
+[dev]
+pytest
+ruff
