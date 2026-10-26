@@ -107,16 +107,16 @@ flowchart TD
     Router -->|Coding / Editing| Loop[Agent Orchestrator Loop]
     Router -->|Verify Repository| Verifier[Multi-Stage Code Verifier]
 
-    subgraph Autonomous Agent Loop
+    subgraph AgentLoop[Autonomous Agent Loop]
         Loop --> Budget[Context Budget Manager]
         Budget --> Model[Local llama.cpp Server]
         Model --> Parser[JSON Action Protocol Parser]
         Parser --> Approval[Approval Policy & Path Guards]
         Approval --> Checkpoint[Git Checkpoint Manager]
-        Checkpoint --> Tools[Tool Execution: SafeEditor / Commands]
+        Checkpoint --> Tools[SafeEditor / Command Tools]
         Tools --> Verifier
         Verifier -->|Failed Checks| Repair[Bounded Self-Repair Loop]
-        Repair -->|Retry <= 3| Loop
+        Repair -->|Retry up to 3| Loop
         Repair -->|Exhausted| Rollback[Checkpoint Rollback]
         Verifier -->|All Passed| Complete([Task Complete & Disk Verified])
     end

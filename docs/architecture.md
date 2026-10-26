@@ -7,18 +7,18 @@ The Local Coding Agent is a production-grade, local-first coding assistant desig
 ```mermaid
 flowchart TD
     User([User Request / CLI]) --> Intent[Intent Classifier]
-    Intent --> |Explain / Architecture| Ctx[Context Builder & Budget Manager]
-    Intent --> |Search Code| Search[SQLite FTS5 & Ripgrep Index]
-    Intent --> |Create / Edit File| Loop[Agent Orchestrator Loop]
-    Intent --> |Verify / Test| Verifier[Automated Verifier Pipeline]
+    Intent -->|Explain / Architecture| Ctx[Context Builder & Budget Manager]
+    Intent -->|Search Code| Search[SQLite FTS5 & Ripgrep Index]
+    Intent -->|Create / Edit File| Loop[Agent Orchestrator Loop]
+    Intent -->|Verify / Test| Verifier[Automated Verifier Pipeline]
 
-    subgraph Agent Loop
+    subgraph AgentLoop[Agent Loop]
         Loop --> LLM[Local llama.cpp Server]
         LLM --> Action[Action Protocol Parser]
         Action --> Safety[Approval Policy & Checkpoints]
         Safety --> ToolExec[Safe Tool Execution]
         ToolExec --> Verifier
-        Verifier --> |Failures| Repair[Bounded Self-Repair Loop]
+        Verifier -->|Failures| Repair[Bounded Self-Repair Loop]
         Repair --> Loop
     end
 ```
