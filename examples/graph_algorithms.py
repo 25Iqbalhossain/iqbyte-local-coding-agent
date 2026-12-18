@@ -1,4 +1,4 @@
-# C:/Users/25ikb/OneDrive/Desktop/Local-coding-agent/examples/graph_algorithms.py
+"""Example graph traversal algorithms (BFS and DFS)."""
 
 import os
 
