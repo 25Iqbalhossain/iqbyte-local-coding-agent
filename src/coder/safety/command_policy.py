@@ -45,7 +45,9 @@ class CommandPolicy:
     ) -> None:
         self.project_root = Path(project_root).resolve()
         self.timeout = timeout
-        self.allowed_binaries = set(allowed_commands) if allowed_commands is not None else set(DEFAULT_ALLOWED_COMMANDS)
+        self.allowed_binaries = (
+            set(allowed_commands) if allowed_commands is not None else set(DEFAULT_ALLOWED_COMMANDS)
+        )
 
     def validate_command(self, command: str | list[str]) -> list[str]:
         """Validate that a command is permitted and contains no shell injections.
@@ -140,10 +142,16 @@ class CommandPolicy:
             stderr = process.stderr
 
             if len(stdout) > max_output_chars:
-                stdout = stdout[:max_output_chars] + f"\n... [Output truncated to {max_output_chars} chars]"
+                stdout = (
+                    stdout[:max_output_chars]
+                    + f"\n... [Output truncated to {max_output_chars} chars]"
+                )
 
             if len(stderr) > max_output_chars:
-                stderr = stderr[:max_output_chars] + f"\n... [Stderr truncated to {max_output_chars} chars]"
+                stderr = (
+                    stderr[:max_output_chars]
+                    + f"\n... [Stderr truncated to {max_output_chars} chars]"
+                )
 
             return process.returncode, stdout, stderr
 

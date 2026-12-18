@@ -1,4 +1,3 @@
-
 """Task planning for the local coding agent."""
 
 from __future__ import annotations
@@ -87,9 +86,7 @@ class TaskPlanner:
         task = task.strip()
 
         if len(task) > 8_000:
-            raise ValueError(
-                "Task description is too long (maximum 8000 characters)."
-            )
+            raise ValueError("Task description is too long (maximum 8000 characters).")
 
         project_context = "Project context was not requested."
 
@@ -98,13 +95,9 @@ class TaskPlanner:
                 snapshot = self.context_builder.build()
                 project_context = snapshot.to_prompt_context()
             except ProjectContextError as exc:
-                raise PlanningError(
-                    f"Could not build project context: {exc}"
-                ) from exc
+                raise PlanningError(f"Could not build project context: {exc}") from exc
             except (OSError, ValueError) as exc:
-                raise PlanningError(
-                    f"Project context preparation failed: {exc}"
-                ) from exc
+                raise PlanningError(f"Project context preparation failed: {exc}") from exc
 
         prompt = (
             f"{PLANNER_SYSTEM_PROMPT}\n\n"
@@ -124,13 +117,9 @@ class TaskPlanner:
             result = self.model.generate(prompt)
         except Exception as exc:
             # Translate model errors into a stable planner-level exception.
-            raise PlanningError(
-                f"Failed to generate the task plan: {exc}"
-            ) from exc
+            raise PlanningError(f"Failed to generate the task plan: {exc}") from exc
 
         if not isinstance(result, str) or not result.strip():
-            raise PlanningError(
-                "The model returned an empty task plan."
-            )
+            raise PlanningError("The model returned an empty task plan.")
 
         return result.strip()

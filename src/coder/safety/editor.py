@@ -114,8 +114,12 @@ def parse_and_apply_unified_diff(original: str, diff_text: str) -> str:
             match_found = True
         else:
             # Try searching around ±10 lines
-            for search_idx in range(max(0, target_idx - 15), min(len(result_lines), target_idx + 15)):
-                candidate = "".join(result_lines[search_idx : search_idx + len(expected_context)]).rstrip("\r\n")
+            for search_idx in range(
+                max(0, target_idx - 15), min(len(result_lines), target_idx + 15)
+            ):
+                candidate = "".join(
+                    result_lines[search_idx : search_idx + len(expected_context)]
+                ).rstrip("\r\n")
                 if candidate == expected_joined:
                     target_idx = search_idx
                     match_found = True
@@ -124,8 +128,15 @@ def parse_and_apply_unified_diff(original: str, diff_text: str) -> str:
         if not match_found:
             # Fallback: line-by-line comparison ignoring trailing whitespace
             expected_clean = [line.rstrip("\r\n") for line in expected_context]
-            for search_idx in range(max(0, target_idx - 15), min(len(result_lines), target_idx + 15)):
-                actual_chunk = [result_lines[i].rstrip("\r\n") for i in range(search_idx, min(len(result_lines), search_idx + len(expected_context)))]
+            for search_idx in range(
+                max(0, target_idx - 15), min(len(result_lines), target_idx + 15)
+            ):
+                actual_chunk = [
+                    result_lines[i].rstrip("\r\n")
+                    for i in range(
+                        search_idx, min(len(result_lines), search_idx + len(expected_context))
+                    )
+                ]
                 if actual_chunk == expected_clean:
                     target_idx = search_idx
                     match_found = True
@@ -138,7 +149,9 @@ def parse_and_apply_unified_diff(original: str, diff_text: str) -> str:
             )
 
         # Apply hunk replacement
-        new_chunk = [line if line.endswith(("\n", "\r\n")) else line + "\n" for line in replacement_lines]
+        new_chunk = [
+            line if line.endswith(("\n", "\r\n")) else line + "\n" for line in replacement_lines
+        ]
         del result_lines[target_idx : target_idx + len(expected_context)]
         result_lines[target_idx:target_idx] = new_chunk
         offset += len(replacement_lines) - len(expected_context)
@@ -459,7 +472,10 @@ class SafeEditor:
                 error_message=f"Invalid end_line {end_line}. Must be between {start_line} and {len(lines)}",
             )
 
-        repl_lines = [line if line.endswith(("\n", "\r\n")) else line + "\n" for line in replacement.splitlines()]
+        repl_lines = [
+            line if line.endswith(("\n", "\r\n")) else line + "\n"
+            for line in replacement.splitlines()
+        ]
         new_lines = list(lines)
         del new_lines[start_line - 1 : end_line]
         new_lines[start_line - 1 : start_line - 1] = repl_lines
@@ -547,14 +563,18 @@ class SafeEditor:
     ) -> str:
         """Apply a validated change to disk with automated checkpoint and rollback on failure."""
         if not change.is_valid:
-            raise PatchError(f"Cannot apply invalid change to {change.file_path}: {change.error_message}")
+            raise PatchError(
+                f"Cannot apply invalid change to {change.file_path}: {change.error_message}"
+            )
 
         target = self._resolve_safe(change.file_path)
         rel_path = target.relative_to(self.project_root).as_posix()
         self._validate_content(rel_path, change.new_content)
 
         # Permission check
-        op_type = OperationType.OVERWRITE if change.original_content is not None else OperationType.WRITE
+        op_type = (
+            OperationType.OVERWRITE if change.original_content is not None else OperationType.WRITE
+        )
         self.approval_policy.request_permission(
             op_type,
             description=f"Apply {change.action} to {change.file_path}",
@@ -576,19 +596,25 @@ class SafeEditor:
 
             # Post-write verification
             if not target.is_file():
-                raise PatchError(f"Verification failed: {change.file_path} not found on disk after write.")
+                raise PatchError(
+                    f"Verification failed: {change.file_path} not found on disk after write."
+                )
 
             with open(target, encoding="utf-8", newline="") as f:
                 disk_content = f.read()
 
             if disk_content.encode("utf-8") != change.new_content.encode("utf-8"):
-                raise PatchError(f"Verification failed: content mismatch on disk for {change.file_path}.")
+                raise PatchError(
+                    f"Verification failed: content mismatch on disk for {change.file_path}."
+                )
 
         except Exception as exc:
             # Auto-rollback on any failure
             if checkpoint_id:
                 self.checkpoint_manager.rollback(checkpoint_id)
-            raise PatchError(f"Failed to apply change to {change.file_path} (rolled back): {exc}") from exc
+            raise PatchError(
+                f"Failed to apply change to {change.file_path} (rolled back): {exc}"
+            ) from exc
 
         preview = "\n".join(change.diff.splitlines()[:15])
         if change.action == "create":
@@ -596,10 +622,7 @@ class SafeEditor:
                 f"Successfully wrote {len(change.new_content)} characters to {rel_path}. "
                 f"Verified on disk.\nDiff preview:\n{preview}"
             )
-        return (
-            f"Successfully applied {change.action} to {rel_path}.\n"
-            f"Diff preview:\n{preview}"
-        )
+        return f"Successfully applied {change.action} to {rel_path}.\nDiff preview:\n{preview}"
 
     def apply_snippet_edit(self, file_path: str, target: str, replacement: str) -> str:
         """Convenience method: propose and apply a snippet replacement."""
@@ -611,7 +634,9 @@ class SafeEditor:
         prop = self.propose_unified_diff(file_path, diff_text)
         return self.apply_change(prop)
 
-    def apply_line_edit(self, file_path: str, start_line: int, end_line: int, replacement: str) -> str:
+    def apply_line_edit(
+        self, file_path: str, start_line: int, end_line: int, replacement: str
+    ) -> str:
         """Convenience method: propose and apply a line range replacement."""
         prop = self.propose_line_edit(file_path, start_line, end_line, replacement)
         return self.apply_change(prop)

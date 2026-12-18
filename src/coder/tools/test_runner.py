@@ -52,14 +52,22 @@ def run_tests(
 
     combined_output = "\n".join(part for part in (stdout, stderr) if part)
     collection_error = code == 2 or bool(
-        re.search(r"(?:ERROR collecting|Errors during collection| error during collection)", combined_output, re.IGNORECASE)
+        re.search(
+            r"(?:ERROR collecting|Errors during collection| error during collection)",
+            combined_output,
+            re.IGNORECASE,
+        )
     )
     if collection_error:
         diagnostic_lines = []
         lines = combined_output.splitlines()
         for index, line in enumerate(lines):
-            if re.search(r"(?:ERROR collecting|Errors during collection| error during collection)", line, re.IGNORECASE):
-                diagnostic_lines.extend(lines[index:index + 8])
+            if re.search(
+                r"(?:ERROR collecting|Errors during collection| error during collection)",
+                line,
+                re.IGNORECASE,
+            ):
+                diagnostic_lines.extend(lines[index : index + 8])
                 break
         detail = "\n".join(diagnostic_lines).strip() or combined_output[-1200:].strip()
         summary = "Pytest collection failed (syntax or import error)"
@@ -79,7 +87,9 @@ def run_tests(
     summary = "Tests passed" if code == 0 else "Tests failed"
     lines = stdout.strip().splitlines()
     for line in reversed(lines):
-        if re.search(r"(=+\s*\d+\s*(?:passed|failed|error).*\s*=+|no tests ran)", line, re.IGNORECASE):
+        if re.search(
+            r"(=+\s*\d+\s*(?:passed|failed|error).*\s*=+|no tests ran)", line, re.IGNORECASE
+        ):
             summary = line.strip(" =")
             break
 

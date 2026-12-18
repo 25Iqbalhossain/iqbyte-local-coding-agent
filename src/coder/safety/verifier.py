@@ -42,7 +42,10 @@ class VerificationReport:
 
     def format_diagnostics(self) -> str:
         """Format a clear diagnostic summary for feedback or display."""
-        lines = [f"Verification Report for: {self.file_path}", f"Overall Status: {'PASSED' if self.passed else 'FAILED'}"]
+        lines = [
+            f"Verification Report for: {self.file_path}",
+            f"Overall Status: {'PASSED' if self.passed else 'FAILED'}",
+        ]
         for c in self.checks:
             mark = "PASS" if c.passed else "FAIL"
             lines.append(f"  [{mark}] {c.name}: {c.output}")
@@ -127,7 +130,9 @@ class CodeVerifier:
             return CheckResult(name="lint", passed=False, output="File does not exist.")
 
         if target.suffix.lower() not in (".py", ".pyw"):
-            return CheckResult(name="lint", passed=True, output="Lint check only applies to Python files.")
+            return CheckResult(
+                name="lint", passed=True, output="Lint check only applies to Python files."
+            )
 
         # Check if ruff binary is available in PATH or virtual environment
         ruff_bin = shutil.which("ruff")
@@ -165,7 +170,9 @@ class CodeVerifier:
             return CheckResult(name="type", passed=False, output="File does not exist.")
 
         if target.suffix.lower() not in (".py", ".pyw"):
-            return CheckResult(name="type", passed=True, output="Type check only applies to Python files.")
+            return CheckResult(
+                name="type", passed=True, output="Type check only applies to Python files."
+            )
 
         mypy_bin = shutil.which("mypy")
         if not mypy_bin:
@@ -177,7 +184,9 @@ class CodeVerifier:
 
         rel_path = target.relative_to(self.project_root).as_posix()
         try:
-            code, stdout, stderr = self.command_policy.run_command(["mypy", "--ignore-missing-imports", rel_path])
+            code, stdout, stderr = self.command_policy.run_command(
+                ["mypy", "--ignore-missing-imports", rel_path]
+            )
             if code == 0:
                 return CheckResult(name="type", passed=True, output="Type check passed.")
             return CheckResult(
@@ -213,17 +222,27 @@ class CodeVerifier:
     def inspect_diff(self, file_path: str | Path) -> CheckResult:
         """Check git diff to inspect changes for scope and safety."""
         target = (self.project_root / file_path).resolve()
-        rel_path = target.relative_to(self.project_root).as_posix() if target.is_relative_to(self.project_root) else str(file_path)
+        rel_path = (
+            target.relative_to(self.project_root).as_posix()
+            if target.is_relative_to(self.project_root)
+            else str(file_path)
+        )
 
         try:
             code, stdout, _stderr = self.command_policy.run_command(["git", "diff", "--", rel_path])
             if code == 0:
                 if not stdout.strip():
                     return CheckResult(name="diff", passed=True, output="No unstaged git diff.")
-                return CheckResult(name="diff", passed=True, output=f"Unstaged diff ({len(stdout.splitlines())} lines).")
+                return CheckResult(
+                    name="diff",
+                    passed=True,
+                    output=f"Unstaged diff ({len(stdout.splitlines())} lines).",
+                )
             return CheckResult(name="diff", passed=True, output="Git diff inspection skipped.")
         except (subprocess.SubprocessError, OSError, ValueError):
-            return CheckResult(name="diff", passed=True, output="Git not available for diff inspection.")
+            return CheckResult(
+                name="diff", passed=True, output="Git not available for diff inspection."
+            )
 
     def verify_file(
         self,
@@ -258,7 +277,11 @@ class CodeVerifier:
 
         passed = all(c.passed for c in checks)
         failed_names = [c.name for c in checks if not c.passed]
-        summary = "All verification checks passed." if passed else f"Verification failed on: {', '.join(failed_names)}"
+        summary = (
+            "All verification checks passed."
+            if passed
+            else f"Verification failed on: {', '.join(failed_names)}"
+        )
 
         return VerificationReport(
             file_path=str(file_path),
@@ -280,9 +303,7 @@ class BoundedRepairLoop:
         self.verifier = verifier
         self.orchestrator = orchestrator
         self.max_iterations = (
-            max_iterations
-            if max_iterations is not None
-            else settings.max_repair_iterations
+            max_iterations if max_iterations is not None else settings.max_repair_iterations
         )
 
     def attempt_repair(
@@ -318,7 +339,9 @@ class BoundedRepairLoop:
             if current_report.passed:
                 return current_report
 
-            current_content = target_path.read_text(encoding="utf-8") if target_path.is_file() else ""
+            current_content = (
+                target_path.read_text(encoding="utf-8") if target_path.is_file() else ""
+            )
             error_diagnostic = current_report.format_diagnostics()
 
             try:
@@ -333,7 +356,9 @@ class BoundedRepairLoop:
                     except SyntaxError as exc:
                         raise ValueError(f"Repair output is not valid Python: {exc}") from exc
                     if editor._is_json_action_payload(new_content):
-                        raise ValueError("Repair output is a tool-action payload, not file content.")
+                        raise ValueError(
+                            "Repair output is a tool-action payload, not file content."
+                        )
                 editor.apply_write_file(file_path, new_content, overwrite=True)
                 # Re-verify
                 current_report = self.verifier.verify_file(
@@ -344,7 +369,9 @@ class BoundedRepairLoop:
             except (OSError, RuntimeError, ValueError, TypeError, PatchError) as exc:
                 current_report = VerificationReport(
                     file_path=file_path,
-                    checks=[CheckResult(name="repair", passed=False, output=str(exc), error=str(exc))],
+                    checks=[
+                        CheckResult(name="repair", passed=False, output=str(exc), error=str(exc))
+                    ],
                     passed=False,
                     summary=f"Repair attempt {iteration} failed with exception: {exc}",
                 )
@@ -353,7 +380,9 @@ class BoundedRepairLoop:
         if not current_report.passed and checkpoint_id and checkpoint_manager:
             try:
                 checkpoint_manager.rollback(checkpoint_id)
-                current_report.summary += " (Max repair iterations reached. Rolled back to checkpoint)."
+                current_report.summary += (
+                    " (Max repair iterations reached. Rolled back to checkpoint)."
+                )
             except (OSError, RuntimeError, ValueError) as exc:
                 current_report.summary += f" (Rollback failed: {exc})."
 

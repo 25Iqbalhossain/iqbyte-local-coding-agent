@@ -229,6 +229,7 @@ def test_stream_truncates_repeated_ngrams_and_preserves_normal_text():
         chunk.choices = [MagicMock(delta=MagicMock(content=content))]
         normal_chunks.append(chunk)
     normal_client.chat.completions.create.return_value = normal_chunks
-    assert "".join(LocalModel(client=normal_client).stream([{"role": "user", "content": "normal"}])) == "alpha beta gamma delta epsilon zeta"
-
-
+    assert (
+        "".join(LocalModel(client=normal_client).stream([{"role": "user", "content": "normal"}]))
+        == "alpha beta gamma delta epsilon zeta"
+    )

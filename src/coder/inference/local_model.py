@@ -78,11 +78,11 @@ class LocalModel(BaseInferenceModel):
                 raise ValueError("Each message must have a role.")
 
             if not isinstance(message.get("content"), str):
-                raise TypeError(
-                    "Each message must have string content."
-                )
+                raise TypeError("Each message must have string content.")
 
-        output_tokens = max_tokens if max_tokens is not None else settings.reserved_generation_tokens
+        output_tokens = (
+            max_tokens if max_tokens is not None else settings.reserved_generation_tokens
+        )
         self._validate_generation_options(
             temperature=temperature,
             max_tokens=output_tokens,
@@ -160,27 +160,32 @@ class LocalModel(BaseInferenceModel):
                     arguments = raw_arguments
                 else:
                     arguments = {}
-                content = json.dumps({
-                    "thought": f"Calling tool {function_name}",
-                    "tool": function_name,
-                    "arguments": arguments,
-                })
+                content = json.dumps(
+                    {
+                        "thought": f"Calling tool {function_name}",
+                        "tool": function_name,
+                        "arguments": arguments,
+                    }
+                )
         return content if isinstance(content, str) else ""
 
     @staticmethod
     def _raise_request_error(exc: OpenAIError, prefix: str) -> None:
         msg = str(exc).lower()
-        if any(term in msg for term in (
-            "context_length",
-            "context length",
-            "maximum context",
-            "context size",
-            "context window",
-            "token limit",
-            "too many tokens",
-            "exceeds the available context",
-            "exceeds context",
-        )):
+        if any(
+            term in msg
+            for term in (
+                "context_length",
+                "context length",
+                "maximum context",
+                "context size",
+                "context window",
+                "token limit",
+                "too many tokens",
+                "exceeds the available context",
+                "exceeds context",
+            )
+        ):
             raise ContextLengthExceededError(f"Model context length exceeded: {exc}") from exc
         raise InferenceError(f"{prefix}: {exc}") from exc
 
@@ -215,11 +220,11 @@ class LocalModel(BaseInferenceModel):
                 raise ValueError("Each message must have a role.")
 
             if not isinstance(message.get("content"), str):
-                raise TypeError(
-                    "Each message must have string content."
-                )
+                raise TypeError("Each message must have string content.")
 
-        output_tokens = max_tokens if max_tokens is not None else settings.reserved_generation_tokens
+        output_tokens = (
+            max_tokens if max_tokens is not None else settings.reserved_generation_tokens
+        )
         self._validate_generation_options(
             temperature=temperature,
             max_tokens=output_tokens,
@@ -324,18 +329,22 @@ class LocalModel(BaseInferenceModel):
         spans: list[tuple[int, int]] = []
         index = 0
         while index + ngram_size * repeats <= len(tokens):
-            first = [match.group() for match in tokens[index:index + ngram_size]]
+            first = [match.group() for match in tokens[index : index + ngram_size]]
             copies = 1
             while index + ngram_size * (copies + 1) <= len(tokens):
                 offset = index + ngram_size * copies
-                repeated = [match.group() for match in tokens[offset:offset + ngram_size]]
+                repeated = [match.group() for match in tokens[offset : offset + ngram_size]]
                 if repeated != first:
                     break
                 copies += 1
             if copies >= repeats:
                 duplicate_start = index + ngram_size
                 duplicate_end = index + ngram_size * copies - 1
-                end = tokens[duplicate_end + 1].start() if duplicate_end + 1 < len(tokens) else tokens[duplicate_end].end()
+                end = (
+                    tokens[duplicate_end + 1].start()
+                    if duplicate_end + 1 < len(tokens)
+                    else tokens[duplicate_end].end()
+                )
                 spans.append((tokens[duplicate_start].start(), end))
                 index += ngram_size * copies
             else:
@@ -365,15 +374,11 @@ class LocalModel(BaseInferenceModel):
     ) -> None:
         """Validate optional model generation parameters."""
         if temperature is not None and not 0.0 <= temperature <= 2.0:
-            raise ValueError(
-                "Temperature must be between 0.0 and 2.0."
-            )
+            raise ValueError("Temperature must be between 0.0 and 2.0.")
 
         if max_tokens is not None:
             if isinstance(max_tokens, bool) or max_tokens < 1:
-                raise ValueError(
-                    "max_tokens must be a positive integer."
-                )
+                raise ValueError("max_tokens must be a positive integer.")
 
             if not isinstance(max_tokens, int):
                 raise TypeError("max_tokens must be an integer.")

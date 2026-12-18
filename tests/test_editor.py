@@ -18,7 +18,9 @@ from coder.safety.editor import (
 def test_project(tmp_path: Path) -> Path:
     """Create a temporary sandbox project."""
     (tmp_path / "hello.py").write_text("def hello():\n    return 'hello world'\n", encoding="utf-8")
-    (tmp_path / "calc.py").write_text("def add(a, b):\n    return a + b\n\ndef sub(a, b):\n    return a - b\n", encoding="utf-8")
+    (tmp_path / "calc.py").write_text(
+        "def add(a, b):\n    return a + b\n\ndef sub(a, b):\n    return a - b\n", encoding="utf-8"
+    )
     (tmp_path / "data.txt").write_text("alpha\nbeta\ngamma\n", encoding="utf-8")
     return tmp_path
 
@@ -36,15 +38,7 @@ def test_validate_python_syntax():
 
 def test_parse_and_apply_unified_diff():
     original = "line 1\nline 2\nline 3\n"
-    diff = (
-        "--- a/file.txt\n"
-        "+++ b/file.txt\n"
-        "@@ -1,3 +1,3 @@\n"
-        " line 1\n"
-        "-line 2\n"
-        "+line two\n"
-        " line 3\n"
-    )
+    diff = "--- a/file.txt\n+++ b/file.txt\n@@ -1,3 +1,3 @@\n line 1\n-line 2\n+line two\n line 3\n"
     result = parse_and_apply_unified_diff(original, diff)
     assert "line two" in result
     assert "line 2" not in result
@@ -54,7 +48,9 @@ def test_snippet_replacement(test_project: Path):
     editor = SafeEditor(test_project)
     res = editor.apply_snippet_edit("hello.py", "'hello world'", "'hi there'")
     assert "Successfully applied" in res
-    assert (test_project / "hello.py").read_text(encoding="utf-8") == "def hello():\n    return 'hi there'\n"
+    assert (test_project / "hello.py").read_text(
+        encoding="utf-8"
+    ) == "def hello():\n    return 'hi there'\n"
 
 
 def test_snippet_replacement_not_found(test_project: Path):
@@ -78,7 +74,9 @@ def test_snippet_replacement_syntax_error_rejected(test_project: Path):
 
 def test_line_replacement(test_project: Path):
     editor = SafeEditor(test_project)
-    res = editor.apply_line_edit("calc.py", start_line=4, end_line=5, replacement="def sub(a, b):\n    return a - b - 1\n")
+    res = editor.apply_line_edit(
+        "calc.py", start_line=4, end_line=5, replacement="def sub(a, b):\n    return a - b - 1\n"
+    )
     assert "Successfully applied" in res
     content = (test_project / "calc.py").read_text(encoding="utf-8")
     assert "return a - b - 1" in content

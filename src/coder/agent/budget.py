@@ -58,9 +58,7 @@ class ContextBudgetManager:
         reserved_generation_tokens: int | None = None,
     ) -> None:
         self.max_context_tokens = (
-            max_context_tokens
-            if max_context_tokens is not None
-            else settings.max_context_tokens
+            max_context_tokens if max_context_tokens is not None else settings.max_context_tokens
         )
         self.reserved_generation_tokens = (
             reserved_generation_tokens
@@ -136,7 +134,7 @@ class ContextBudgetManager:
         system_msg = result[0] if result and result[0].get("role") == "system" else None
         last_msg = result[-1]
         history_pool = result[1:-1] if system_msg and len(result) > 1 else result[:-1]
-        mandatory = ([dict(system_msg)] if system_msg else [])
+        mandatory = [dict(system_msg)] if system_msg else []
         if not mandatory or last_msg is not system_msg:
             mandatory.append(dict(last_msg))
 
@@ -178,9 +176,15 @@ class ContextBudgetManager:
             fixed_cost = 4 * len(trimmed) + 3
             content_budget = max(0, budget - fixed_cost)
             if system_msg and len(trimmed) > 1:
-                system_budget = min(estimate_tokens(trimmed[0].get("content", "")), content_budget // 3)
-                trimmed[0]["content"] = self.fit_prompt(trimmed[0].get("content", ""), system_budget)
+                system_budget = min(
+                    estimate_tokens(trimmed[0].get("content", "")), content_budget // 3
+                )
+                trimmed[0]["content"] = self.fit_prompt(
+                    trimmed[0].get("content", ""), system_budget
+                )
                 content_budget -= estimate_tokens(trimmed[0]["content"])
             if trimmed:
-                trimmed[-1]["content"] = self.fit_prompt(trimmed[-1].get("content", ""), content_budget)
+                trimmed[-1]["content"] = self.fit_prompt(
+                    trimmed[-1].get("content", ""), content_budget
+                )
         return trimmed if estimate_messages_tokens(trimmed) <= budget else []

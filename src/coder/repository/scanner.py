@@ -42,9 +42,7 @@ class RepositoryScanner:
         self.max_file_bytes = (
             max_file_bytes if max_file_bytes is not None else settings.max_file_bytes
         )
-        self.max_files = (
-            max_files if max_files is not None else settings.max_project_files
-        )
+        self.max_files = max_files if max_files is not None else settings.max_project_files
 
     @staticmethod
     def compute_hash(path: Path) -> str:

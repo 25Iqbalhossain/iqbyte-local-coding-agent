@@ -30,7 +30,9 @@ GENERIC_PATTERNS = [
     ),
     (
         "function",
-        re.compile(r"^\s*(?:export\s+)?const\s+([\w$]+)\s*=\s*(?:async\s*)?\([^)]*\)\s*=>", re.MULTILINE),
+        re.compile(
+            r"^\s*(?:export\s+)?const\s+([\w$]+)\s*=\s*(?:async\s*)?\([^)]*\)\s*=>", re.MULTILINE
+        ),
     ),
     # Classes in JS/TS/Java/C#
     (
@@ -63,6 +65,7 @@ class SymbolExtractor:
         if use_treesitter:
             try:
                 import tree_sitter  # type: ignore # noqa: F401
+
                 self._treesitter_available = True
             except ImportError:
                 self._treesitter_available = False

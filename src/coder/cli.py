@@ -69,6 +69,7 @@ SYSTEM_PROMPT = (
 # Message and context preparation
 # --------------------------------------------------
 
+
 def prepare_messages(
     messages: list[dict],
     project_root: str | Path = ".",
@@ -95,7 +96,10 @@ def prepare_messages(
     # Path 1: User explicitly referenced a specific file for explanation
     if intent == QueryIntent.EXPLICIT_FILE and referenced_file:
         lower_prompt = user_prompt.lower()
-        if any(v in lower_prompt for v in ("create", "write", "make", "generate", "add a file", "new file", "touch")):
+        if any(
+            v in lower_prompt
+            for v in ("create", "write", "make", "generate", "add a file", "new file", "touch")
+        ):
             return prepared, None
 
         try:
@@ -105,9 +109,7 @@ def prepare_messages(
             )
 
             if not matches:
-                return prepared, (
-                    f"File not found in the project: {referenced_file}"
-                )
+                return prepared, (f"File not found in the project: {referenced_file}")
 
             if len(matches) > 1:
                 choices = "\n".join(f"- {path}" for path in matches)
@@ -125,9 +127,7 @@ def prepare_messages(
             )
 
         except (FileReadError, OSError, ValueError) as exc:
-            return prepared, (
-                f"Could not read the requested file: {exc}"
-            )
+            return prepared, (f"Could not read the requested file: {exc}")
 
         budget_mgr = ContextBudgetManager()
         max_source_tokens = budget_mgr.max_prompt_tokens - 400
@@ -204,6 +204,7 @@ SLASH_COMMANDS = {
 # --------------------------------------------------
 # Rendering helpers
 # --------------------------------------------------
+
 
 def status_table(project_root: str | Path = ".") -> Table:
     """Create a table showing current configuration."""
@@ -312,6 +313,7 @@ def stream_answer(
 # Interactive session
 # --------------------------------------------------
 
+
 def handle_slash(
     line: str,
     messages: list[dict],
@@ -359,10 +361,7 @@ def handle_slash(
                 err_console.print(f"[bold red]Planning failed:[/bold red] {exc}")
 
     else:
-        console.print(
-            f"[red]Unknown command:[/red] {command} "
-            "(try /help)"
-        )
+        console.print(f"[red]Unknown command:[/red] {command} (try /help)")
 
     return False
 
@@ -393,18 +392,14 @@ def run_session(model: LocalModel, project_root: str | Path = ".") -> None:
 
     while True:
         try:
-            line = console.input(
-                "\n[bold cyan]> [/bold cyan]"
-            ).strip()
+            line = console.input("\n[bold cyan]> [/bold cyan]").strip()
 
         except EOFError:
             console.print()
             break
 
         except KeyboardInterrupt:
-            console.print(
-                "\n[dim]Use /exit to quit.[/dim]"
-            )
+            console.print("\n[dim]Use /exit to quit.[/dim]")
             continue
 
         if not line:
@@ -438,10 +433,13 @@ def run_session(model: LocalModel, project_root: str | Path = ".") -> None:
             QueryIntent.IMPLEMENT_FEATURE,
             QueryIntent.SEARCH_CODE,
         ):
+
             def on_step(thought: str, action: Any, result: str) -> None:
                 if thought:
                     console.print(f"[bold cyan]Thought:[/bold cyan] {thought}")
-                console.print(f"[bold yellow]Tool:[/bold yellow] [green]{action.tool}[/green]({action.arguments})")
+                console.print(
+                    f"[bold yellow]Tool:[/bold yellow] [green]{action.tool}[/green]({action.arguments})"
+                )
                 if result:
                     snippet = result.strip()
                     if len(snippet) > 250:
@@ -463,9 +461,7 @@ def run_session(model: LocalModel, project_root: str | Path = ".") -> None:
         model_messages, context_error = prepare_messages(messages, project_root=root)
 
         if context_error:
-            err_console.print(
-                f"[bold red]{context_error}[/bold red]"
-            )
+            err_console.print(f"[bold red]{context_error}[/bold red]")
             messages.pop()
             continue
 
@@ -476,16 +472,12 @@ def run_session(model: LocalModel, project_root: str | Path = ".") -> None:
             )
 
         except KeyboardInterrupt:
-            console.print(
-                "\n[yellow]Generation interrupted.[/yellow]"
-            )
+            console.print("\n[yellow]Generation interrupted.[/yellow]")
             messages.pop()
             continue
 
         except (OpenAIError, InferenceError, RuntimeError) as exc:
-            err_console.print(
-                f"[bold red]Model connection failed:[/bold red] {exc}"
-            )
+            err_console.print(f"[bold red]Model connection failed:[/bold red] {exc}")
             messages.pop()
             continue
 
@@ -500,6 +492,7 @@ def run_session(model: LocalModel, project_root: str | Path = ".") -> None:
 # --------------------------------------------------
 # One-shot mode
 # --------------------------------------------------
+
 
 def run_once(
     model: LocalModel,
@@ -519,17 +512,14 @@ def run_once(
     intent, _ = detect_intent(prompt)
 
     # For tool-driven tasks, invoke AgentOrchestrator if chat generation is supported
-    if (
-        intent in (
-            QueryIntent.CREATE_FILE,
-            QueryIntent.EDIT_FILE,
-            QueryIntent.DEBUG_ERROR,
-            QueryIntent.RUN_TESTS,
-            QueryIntent.IMPLEMENT_FEATURE,
-            QueryIntent.SEARCH_CODE,
-        )
-        and hasattr(model, "generate_chat")
-    ):
+    if intent in (
+        QueryIntent.CREATE_FILE,
+        QueryIntent.EDIT_FILE,
+        QueryIntent.DEBUG_ERROR,
+        QueryIntent.RUN_TESTS,
+        QueryIntent.IMPLEMENT_FEATURE,
+        QueryIntent.SEARCH_CODE,
+    ) and hasattr(model, "generate_chat"):
         try:
             orchestrator = AgentOrchestrator(model=model, project_root=root)
             result = orchestrator.execute(prompt)
@@ -556,9 +546,7 @@ def run_once(
     model_messages, context_error = prepare_messages(messages, project_root=root)
 
     if context_error:
-        err_console.print(
-            f"[bold red]{context_error}[/bold red]"
-        )
+        err_console.print(f"[bold red]{context_error}[/bold red]")
         raise typer.Exit(code=1)
 
     try:
@@ -568,9 +556,7 @@ def run_once(
         )
 
     except (OpenAIError, InferenceError, RuntimeError) as exc:
-        err_console.print(
-            f"[bold red]Model connection failed:[/bold red] {exc}"
-        )
+        err_console.print(f"[bold red]Model connection failed:[/bold red] {exc}")
         raise typer.Exit(code=1) from exc
 
     except KeyboardInterrupt:
@@ -580,6 +566,7 @@ def run_once(
 # --------------------------------------------------
 # CLI commands
 # --------------------------------------------------
+
 
 def version_callback(value: bool) -> None:
     """Show the application version and exit."""
@@ -849,7 +836,9 @@ def verify(
         try:
             with console.status("[cyan]Running test suite verification...[/cyan]"):
                 res = verifier.run_tests()
-            status_str = "[bold green]PASSED[/bold green]" if res.passed else "[bold red]FAILED[/bold red]"
+            status_str = (
+                "[bold green]PASSED[/bold green]" if res.passed else "[bold red]FAILED[/bold red]"
+            )
             console.print(f"Verification: {status_str}")
             console.print(res.output)
             if not res.passed:

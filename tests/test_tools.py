@@ -104,7 +104,9 @@ def test_edit_file_fails_on_missing_or_ambiguous_target(tmp_path: Path):
 def test_search_code(tmp_path: Path):
     """Verify search_code finds text patterns and line numbers."""
     f1 = tmp_path / "foo.py"
-    f1.write_text("def process_data():\n    token_count = 42\n    return token_count\n", encoding="utf-8")
+    f1.write_text(
+        "def process_data():\n    token_count = 42\n    return token_count\n", encoding="utf-8"
+    )
 
     results = search_code("token_count", project_root=tmp_path)
     assert len(results) == 2

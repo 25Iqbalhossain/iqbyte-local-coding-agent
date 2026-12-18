@@ -53,7 +53,9 @@ def get_process_memory_mb() -> float:
             counters = PROCESS_MEMORY_COUNTERS()
             counters.cb = ctypes.sizeof(PROCESS_MEMORY_COUNTERS)
             handle = ctypes.windll.kernel32.GetCurrentProcess()
-            if ctypes.windll.psapi.GetProcessMemoryInfo(handle, ctypes.byref(counters), counters.cb):
+            if ctypes.windll.psapi.GetProcessMemoryInfo(
+                handle, ctypes.byref(counters), counters.cb
+            ):
                 return round(counters.WorkingSetSize / (1024 * 1024), 2)
         except (AttributeError, OSError, ValueError):
             pass
@@ -213,7 +215,9 @@ class InferenceBenchmarker:
 
             timings = getattr(resp, "timings", {}) or {}
             prompt_ms = timings.get("prompt_ms", 0.0) if isinstance(timings, dict) else 0.0
-            throughput = timings.get("predicted_per_second", 0.0) if isinstance(timings, dict) else 0.0
+            throughput = (
+                timings.get("predicted_per_second", 0.0) if isinstance(timings, dict) else 0.0
+            )
 
             if not throughput and elapsed > 0 and c_tokens > 0:
                 throughput = c_tokens / elapsed
@@ -276,9 +280,7 @@ class InferenceBenchmarker:
 
             total_elapsed = time.perf_counter() - start_time
             ttft_ms = (
-                (first_token_time - start_time) * 1000
-                if first_token_time
-                else total_elapsed * 1000
+                (first_token_time - start_time) * 1000 if first_token_time else total_elapsed * 1000
             )
 
             full_text = "".join(chunks)
@@ -381,14 +383,18 @@ class InferenceBenchmarker:
         succ = [r for r in results if r.success]
         if succ:
             avg_lat = sum(r.total_latency_seconds for r in succ) / len(succ)
-            avg_tps = sum(r.generation_throughput_tps for r in succ if r.generation_throughput_tps) / max(1, len([r for r in succ if r.generation_throughput_tps]))
+            avg_tps = sum(
+                r.generation_throughput_tps for r in succ if r.generation_throughput_tps
+            ) / max(1, len([r for r in succ if r.generation_throughput_tps]))
             avg_mem = sum(r.peak_memory_mb for r in succ) / len(succ)
-            lines.extend([
-                "",
-                "## Summary Averages",
-                f"- **Average Latency**: {avg_lat:.2f}s",
-                f"- **Average Generation Throughput**: {avg_tps:.1f} tokens/s",
-                f"- **Average Process Memory**: {avg_mem:.1f} MB",
-            ])
+            lines.extend(
+                [
+                    "",
+                    "## Summary Averages",
+                    f"- **Average Latency**: {avg_lat:.2f}s",
+                    f"- **Average Generation Throughput**: {avg_tps:.1f} tokens/s",
+                    f"- **Average Process Memory**: {avg_mem:.1f} MB",
+                ]
+            )
 
         return "\n".join(lines)

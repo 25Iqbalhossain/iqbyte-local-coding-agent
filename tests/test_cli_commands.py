@@ -39,7 +39,9 @@ def test_cli_index_runner(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 def test_cli_search_runner(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """Verify 'coder search' queries the FTS5 index and renders a Rich table."""
     monkeypatch.chdir(tmp_path)
-    (tmp_path / "calc.py").write_text("def calculate_tax(amount): return amount * 0.1\n", encoding="utf-8")
+    (tmp_path / "calc.py").write_text(
+        "def calculate_tax(amount): return amount * 0.1\n", encoding="utf-8"
+    )
 
     runner = CliRunner()
     # Index first

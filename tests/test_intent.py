@@ -76,7 +76,7 @@ def test_detect_architecture_intent(prompt: str):
     [
         ("Explain hello.py", "hello.py"),
         ("Explain `hello.py`", "hello.py"),
-        ("Explain \"hello.py\"", "hello.py"),
+        ('Explain "hello.py"', "hello.py"),
         ("Explain 'hello.py'", "hello.py"),
         ("Explain the architecture of hello.py", "hello.py"),
         ("What does src/coder/cli.py do?", "src/coder/cli.py"),

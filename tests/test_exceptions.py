@@ -53,7 +53,9 @@ def test_exception_hierarchy_inheritance():
     ]
 
     for exc in exceptions:
-        assert issubclass(exc, CodingAgentError), f"{exc.__name__} must inherit from CodingAgentError"
+        assert issubclass(exc, CodingAgentError), (
+            f"{exc.__name__} must inherit from CodingAgentError"
+        )
         assert issubclass(exc, Exception), f"{exc.__name__} must inherit from Exception"
 
     assert issubclass(ContextLengthExceededError, InferenceError)
@@ -89,6 +91,7 @@ def test_ensure_server_available_resilience():
 
     # 3. Mock returning unhealthy connection triggers typer.Exit
     import typer
+
     mock_model.check_connection.return_value = (False, "Offline")
     with pytest.raises(typer.Exit) as exc_info:
         ensure_server_available(mock_model)
