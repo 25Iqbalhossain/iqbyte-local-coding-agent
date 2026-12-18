@@ -1,3 +1,17 @@
+# Secrets, environment files & credentials
+.env
+.env.*
+!.env.example
+.secrets
+secrets.*
+credentials*.json
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
 # Python virtual environments & bytecode
 __pycache__/
 *.py[cod]
@@ -5,7 +19,14 @@ __pycache__/
 venv/
 .venv/
 env/
-.env
+ENV/
+
+# Build & packaging artifacts
+build/
+dist/
+*.egg-info/
+.eggs/
+*.whl
 
 # Testing & Linting
 .pytest_cache/
@@ -14,6 +35,15 @@ env/
 .mypy_cache/
 .coverage
 htmlcov/
+
+# IDE & OS temporary files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
 
 # Local agent artifacts & state
 .coder/

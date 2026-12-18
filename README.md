@@ -665,9 +665,11 @@ Planned improvements and experimental areas:
 
 ## Contributing
 
-Contributions to Iqbyte are welcome!
+Contributions to Iqbyte are welcome! Every change enters `main` via a reviewed and CI-verified Pull Request (direct pushes to `main` are strictly prohibited).
 
-1. Fork the repository and create a feature branch:
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) for the full contributor and maintainer workflow, branch naming conventions, and local verification checks, and review our [Code of Conduct](CODE_OF_CONDUCT.md) and [Security Policy](SECURITY.md).
+
+1. Fork the repository and create a branch (`feature/<name>`, `fix/<name>`, `docs/<name>`, `chore/<name>`, or `refactor/<name>`):
    ```powershell
    git checkout -b feature/your-feature-name
    ```
@@ -677,12 +679,13 @@ Contributions to Iqbyte are welcome!
    .\venv\Scripts\Activate.ps1
    pip install -e ".[dev]"
    ```
-3. Run the verification checks before opening a pull request:
+3. Run all verification checks before opening a pull request:
    ```powershell
    ruff check .
+   ruff format --check .
    pytest -v
    ```
-4. Submit a pull request describing the changes, tests added, and rationale.
+4. Submit a pull request targeting `main` describing the changes, tests added, and rationale.
 
 ---
 
@@ -690,7 +693,7 @@ Contributions to Iqbyte are welcome!
 
 ### License
 
-The project license has not yet been specified. Please review repository terms before public redistribution.
+This project is licensed under the [MIT License](LICENSE).
 
 ### Acknowledgments
 
