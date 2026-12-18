@@ -44,9 +44,7 @@ def read_file(
 
         # Prevent path traversal outside the project directory.
         if not target.is_relative_to(root):
-            raise FileReadError(
-                "Access denied: file is outside the project directory."
-            )
+            raise FileReadError("Access denied: file is outside the project directory.")
 
         if not target.is_file():
             raise FileReadError("The requested path is not a file.")
@@ -54,23 +52,17 @@ def read_file(
         file_size = target.stat().st_size
 
         if file_size > max_bytes:
-            raise FileReadError(
-                f"File exceeds the maximum size of {max_bytes} bytes."
-            )
+            raise FileReadError(f"File exceeds the maximum size of {max_bytes} bytes.")
 
         content = target.read_bytes()
 
         # Check again in case the file grew after the initial size check.
         if len(content) > max_bytes:
-            raise FileReadError(
-                f"File exceeds the maximum size of {max_bytes} bytes."
-            )
+            raise FileReadError(f"File exceeds the maximum size of {max_bytes} bytes.")
 
         return content.decode("utf-8")
 
     except FileReadError:
         raise
     except (OSError, RuntimeError, UnicodeError) as exc:
-        raise FileReadError(
-            f"Unable to read project file: {file_path}"
-        ) from exc
+        raise FileReadError(f"Unable to read project file: {file_path}") from exc

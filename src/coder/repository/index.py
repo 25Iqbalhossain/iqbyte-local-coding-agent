@@ -99,7 +99,9 @@ class CodeSearchIndex:
                     f"Failed to recover and initialize SQLite index at {self.db_path}: {exc}"
                 ) from exc
         except sqlite3.Error as exc:
-            raise CodeIndexError(f"Failed to initialize SQLite index at {self.db_path}: {exc}") from exc
+            raise CodeIndexError(
+                f"Failed to initialize SQLite index at {self.db_path}: {exc}"
+            ) from exc
 
     def _create_schema(self, conn: sqlite3.Connection) -> None:
         """Drop existing tables and create fresh schema."""
@@ -244,7 +246,14 @@ class CodeSearchIndex:
                 INSERT INTO symbols (file_path, name, kind, line, end_line, docstring)
                 VALUES (?, ?, ?, ?, ?, ?)
                 """,
-                (file_info.rel_path, sym.name, sym.kind, sym.line_number, sym.end_line, sym.docstring),
+                (
+                    file_info.rel_path,
+                    sym.name,
+                    sym.kind,
+                    sym.line_number,
+                    sym.end_line,
+                    sym.docstring,
+                ),
             )
             conn.execute(
                 """

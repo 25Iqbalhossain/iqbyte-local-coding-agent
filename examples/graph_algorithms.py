@@ -2,6 +2,7 @@
 
 import os
 
+
 class Graph:
     def __init__(self, directed=False):
         self.graph = {}
@@ -23,7 +24,7 @@ class Graph:
         while queue:
             vertex = queue.pop(0)
             if vertex not in visited:
-                print(vertex, end=' ')
+                print(vertex, end=" ")
                 visited.add(vertex)
                 for neighbor, _ in self.graph[vertex]:
                     if neighbor not in visited:
@@ -35,36 +36,37 @@ class Graph:
         while stack:
             vertex = stack.pop()
             if vertex not in visited:
-                print(vertex, end=' ')
+                print(vertex, end=" ")
                 visited.add(vertex)
                 for neighbor, _ in self.graph[vertex]:
                     if neighbor not in visited:
                         stack.append(neighbor)
 
+
 # Example usage
 if __name__ == "__main__":
     # Create the directory if necessary
-    os.makedirs('examples', exist_ok=True)
+    os.makedirs("examples", exist_ok=True)
 
     # Create a graph
     graph = Graph(directed=False)
 
     # Add vertices
-    graph.add_vertex('A')
-    graph.add_vertex('B')
-    graph.add_vertex('C')
-    graph.add_vertex('D')
+    graph.add_vertex("A")
+    graph.add_vertex("B")
+    graph.add_vertex("C")
+    graph.add_vertex("D")
 
     # Add edges
-    graph.add_edge('A', 'B')
-    graph.add_edge('A', 'C')
-    graph.add_edge('B', 'D')
-    graph.add_edge('C', 'D')
+    graph.add_edge("A", "B")
+    graph.add_edge("A", "C")
+    graph.add_edge("B", "D")
+    graph.add_edge("C", "D")
 
     # Run BFS
     print("BFS traversal starting from A:")
-    graph.bfs('A')
+    graph.bfs("A")
 
     # Run DFS
     print("\nDFS traversal starting from A:")
-    graph.dfs('A')
+    graph.dfs("A")

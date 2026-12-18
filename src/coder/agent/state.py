@@ -1,4 +1,3 @@
-
 """State management for the local coding agent."""
 
 from __future__ import annotations
@@ -34,9 +33,7 @@ class AgentMessage:
     role: MessageRole
     content: str
     name: str | None = None
-    created_at: datetime = field(
-        default_factory=lambda: datetime.now(UTC)
-    )
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
     def __post_init__(self) -> None:
         allowed_roles = {
@@ -55,10 +52,7 @@ class AgentMessage:
         if not isinstance(self.created_at, datetime):
             raise TypeError("created_at must be a datetime.")
 
-        if (
-            self.created_at.tzinfo is None
-            or self.created_at.utcoffset() is None
-        ):
+        if self.created_at.tzinfo is None or self.created_at.utcoffset() is None:
             raise ValueError("created_at must be timezone-aware.")
 
     def to_dict(self) -> dict[str, str]:
@@ -83,12 +77,8 @@ class AgentState:
     messages: list[AgentMessage] = field(default_factory=list)
     metadata: dict[str, Any] = field(default_factory=dict)
 
-    created_at: datetime = field(
-        default_factory=lambda: datetime.now(UTC)
-    )
-    updated_at: datetime = field(
-        default_factory=lambda: datetime.now(UTC)
-    )
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
     _ALLOWED_TRANSITIONS: ClassVar[dict[AgentStatus, set[AgentStatus]]] = {
         AgentStatus.IDLE: {
@@ -221,8 +211,7 @@ class AgentState:
 
         if new_status not in allowed:
             raise AgentStateError(
-                f"Invalid agent state transition: "
-                f"{self.status.value} -> {new_status.value}"
+                f"Invalid agent state transition: {self.status.value} -> {new_status.value}"
             )
 
         self.status = new_status

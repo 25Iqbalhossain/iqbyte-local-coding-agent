@@ -63,7 +63,8 @@ class ModelRouter:
                 "base_url": settings.model_base_url,
                 "context_window": 2048,
                 "recommended_vram_gb": 4,
-                "active": settings.model_name == "local-model" or "3b" in settings.model_name.lower(),
+                "active": settings.model_name == "local-model"
+                or "3b" in settings.model_name.lower(),
             },
             {
                 "id": "qwen2.5-coder-7b",

@@ -75,9 +75,7 @@ class AgentOrchestrator:
         self.project_root = Path(project_root).resolve()
 
         if not self.project_root.is_dir():
-            raise ValueError(
-                f"Project root is not a directory: {self.project_root}"
-            )
+            raise ValueError(f"Project root is not a directory: {self.project_root}")
 
         self.model = model or LocalModel()
         self.audit_log = audit_log or AuditLog()
@@ -107,13 +105,13 @@ class AgentOrchestrator:
         self.budget_manager = ContextBudgetManager()
         self.last_state: AgentState | None = None
         self.max_iterations = (
-            max_iterations
-            if max_iterations is not None
-            else settings.max_agent_iterations
+            max_iterations if max_iterations is not None else settings.max_agent_iterations
         )
         self.verifier = CodeVerifier(self.project_root)
         self.checkpoints = GitCheckpointManager(self.project_root)
-        self.repair_loop = BoundedRepairLoop(self.verifier, max_iterations=settings.max_repair_iterations)
+        self.repair_loop = BoundedRepairLoop(
+            self.verifier, max_iterations=settings.max_repair_iterations
+        )
 
     def _verify_and_repair(self, file_paths: list[str]) -> tuple[bool, str]:
         verified: list[str] = []
@@ -126,10 +124,17 @@ class AgentOrchestrator:
             )
             report = self.verifier.verify_file(file_path, run_lint=True, run_tests=False)
             if not report.passed:
+
                 def repair(diagnostic: str, current_content: str) -> str:
                     messages = [
-                        {"role": "system", "content": "Repair only the specified file. Preserve its purpose and return the complete corrected file content without markdown."},
-                        {"role": "user", "content": f"File: {file_path}\nDiagnostics:\n{diagnostic}\nCurrent content:\n{current_content}"},
+                        {
+                            "role": "system",
+                            "content": "Repair only the specified file. Preserve its purpose and return the complete corrected file content without markdown.",
+                        },
+                        {
+                            "role": "user",
+                            "content": f"File: {file_path}\nDiagnostics:\n{diagnostic}\nCurrent content:\n{current_content}",
+                        },
                     ]
                     fitted = self.budget_manager.fit_messages(messages)
                     return self.model.generate_chat(
@@ -156,7 +161,9 @@ class AgentOrchestrator:
             return ["valid Python syntax"]
         missing: list[str] = []
         if re.search(r"\bclass\s+Graph\b|\bGraph\s+class\b", task, re.IGNORECASE):
-            if not any(isinstance(node, ast.ClassDef) and node.name == "Graph" for node in ast.walk(tree)):
+            if not any(
+                isinstance(node, ast.ClassDef) and node.name == "Graph" for node in ast.walk(tree)
+            ):
                 missing.append("Graph class")
         names = {
             node.name.lower()
@@ -169,13 +176,18 @@ class AgentOrchestrator:
         ):
             if re.search(pattern, task, re.IGNORECASE) and not alternatives.intersection(names):
                 missing.append(label)
-        if re.search(r"\brunnable\s+example\b|\brun\s+the\s+(?:file|script|program)\b", task, re.IGNORECASE):
+        if re.search(
+            r"\brunnable\s+example\b|\brun\s+the\s+(?:file|script|program)\b", task, re.IGNORECASE
+        ):
             has_main_guard = any(
                 isinstance(node, ast.If)
                 and isinstance(node.test, ast.Compare)
                 and isinstance(node.test.left, ast.Name)
                 and node.test.left.id == "__name__"
-                and any(isinstance(comparator, ast.Constant) and comparator.value == "__main__" for comparator in node.test.comparators)
+                and any(
+                    isinstance(comparator, ast.Constant) and comparator.value == "__main__"
+                    for comparator in node.test.comparators
+                )
                 for node in ast.walk(tree)
             )
             if not has_main_guard:
@@ -232,7 +244,9 @@ class AgentOrchestrator:
 
         missing = self._missing_requested_python_features(task, content)
         if missing:
-            error_msg = f"Generated {target_path} does not implement requested items: {', '.join(missing)}"
+            error_msg = (
+                f"Generated {target_path} does not implement requested items: {', '.join(missing)}"
+            )
             self.last_state.fail(error_msg)
             return f"Error: {error_msg}"
 
@@ -255,11 +269,7 @@ class AgentOrchestrator:
 
         passed, verification = self._verify_and_repair([target_path])
         target = (self.project_root / target_path).resolve()
-        if (
-            not passed
-            or not target.is_relative_to(self.project_root)
-            or not target.is_file()
-        ):
+        if not passed or not target.is_relative_to(self.project_root) or not target.is_file():
             error_msg = f"Created {target_path}, but verification failed: {verification}"
             self.last_state.fail(error_msg)
             return f"Error: {error_msg}"
@@ -331,9 +341,7 @@ class AgentOrchestrator:
         except ProjectContextError:
             raise
         except (OSError, ValueError) as exc:
-            raise ProjectContextError(
-                f"Failed to inspect project: {exc}"
-            ) from exc
+            raise ProjectContextError(f"Failed to inspect project: {exc}") from exc
 
         context_text = context.to_prompt_context()
         max_ctx_tokens = self.budget_manager.max_prompt_tokens - 450
@@ -440,7 +448,11 @@ class AgentOrchestrator:
             if line.startswith(("def ", "class ", "import ", "from ", "#", "    ", "\t")):
                 in_code = True
                 code_lines.append(line)
-            elif in_code and (not line.strip() or line.startswith((" ", "\t", "return")) or line.strip().endswith(":")):
+            elif in_code and (
+                not line.strip()
+                or line.startswith((" ", "\t", "return"))
+                or line.strip().endswith(":")
+            ):
                 code_lines.append(line)
 
         if code_lines:
@@ -462,11 +474,14 @@ class AgentOrchestrator:
         intent, ref_file = detect_intent(task)
         requested_file_paths = set(FILE_REFERENCE_PATTERN.findall(task))
         single_file_creation = len(requested_file_paths) <= 1
-        explanation_requested = re.search(
-            r"\b(?:explain|tell\s+me\s+about|describe|what\s+is|how\s+does)\b",
-            task,
-            re.IGNORECASE,
-        ) is not None
+        explanation_requested = (
+            re.search(
+                r"\b(?:explain|tell\s+me\s+about|describe|what\s+is|how\s+does)\b",
+                task,
+                re.IGNORECASE,
+            )
+            is not None
+        )
 
         messages: list[dict[str, str]] = [
             {"role": "system", "content": AGENT_SYSTEM_PROMPT},
@@ -519,9 +534,7 @@ class AgentOrchestrator:
                         max_tokens=256,
                     )
                 except Exception as retry_exc:
-                    error_msg = (
-                        f"Context budget exceeded: request failed after emergency pruning: {retry_exc}"
-                    )
+                    error_msg = f"Context budget exceeded: request failed after emergency pruning: {retry_exc}"
                     state.fail(error_msg)
                     return f"Error: {error_msg}"
             except Exception as exc:
@@ -583,7 +596,9 @@ class AgentOrchestrator:
                     return self._recover_create_file(task, ref_file, on_step)
                 if action.tool == "write_file":
                     content = action.arguments.get("content")
-                    if (not isinstance(content, str) or not content.strip()) and single_file_creation:
+                    if (
+                        not isinstance(content, str) or not content.strip()
+                    ) and single_file_creation:
                         return self._recover_create_file(task, ref_file, on_step)
                     if isinstance(content, str) and single_file_creation:
                         missing = self._missing_requested_python_features(task, content)
@@ -646,7 +661,13 @@ class AgentOrchestrator:
                     passed, verification = self._verify_and_repair(modified_paths)
                     if not passed:
                         messages.append({"role": "assistant", "content": response})
-                        messages.append({"role": "user", "content": "Verification failed; repair the reported issues before finishing:\n" + verification})
+                        messages.append(
+                            {
+                                "role": "user",
+                                "content": "Verification failed; repair the reported issues before finishing:\n"
+                                + verification,
+                            }
+                        )
                         continue
                     for file_path in modified_paths:
                         target = (self.project_root / file_path).resolve()
@@ -731,16 +752,16 @@ class AgentOrchestrator:
                             and target.read_bytes() == expected.encode("utf-8")
                         )
                         if passed and content_matches:
-                            summary = (
-                                f"Created {path}; verified on disk.\n\n{verification}"
-                            )
+                            summary = f"Created {path}; verified on disk.\n\n{verification}"
                             state.complete(summary)
                             if on_step:
                                 on_step(action.thought, action, summary)
                             return summary
                     error_msg = f"Agent stopped after repeating an already successful '{action.tool}' action."
                     if intent == QueryIntent.CREATE_FILE and path in files_created:
-                        error_msg += " The file was written, but the task did not reach verified completion."
+                        error_msg += (
+                            " The file was written, but the task did not reach verified completion."
+                        )
                     state.fail(error_msg)
                     return f"Error: {error_msg}"
                 messages.append({"role": "assistant", "content": response})
@@ -774,7 +795,9 @@ class AgentOrchestrator:
                 messages.append({"role": "assistant", "content": response})
                 messages.append({"role": "user", "content": feedback})
                 if repeated_failures[sig] >= 2:
-                    error_msg = f"Agent failed after repeating an unsuccessful '{action.tool}' action."
+                    error_msg = (
+                        f"Agent failed after repeating an unsuccessful '{action.tool}' action."
+                    )
                     state.fail(error_msg)
                     return f"Error: {error_msg}"
                 continue
@@ -796,8 +819,14 @@ class AgentOrchestrator:
                 if not check.passed:
                     tool_result += f"\n{check.name}: {check.output}\nDiagnostic: {check.error or 'No diagnostic available.'}"
             path = action.arguments.get("path")
-            failure_key = f"path:{path}" if path and action.tool in ("write_file", "edit_file") else f"tool:{action.tool}"
-            tool_failed = tool_result.startswith(("Error:", "Tool '", "Permission Denied:")) or tool_result.startswith("Tests Failed")
+            failure_key = (
+                f"path:{path}"
+                if path and action.tool in ("write_file", "edit_file")
+                else f"tool:{action.tool}"
+            )
+            tool_failed = tool_result.startswith(
+                ("Error:", "Tool '", "Permission Denied:")
+            ) or tool_result.startswith("Tests Failed")
             if tool_failed:
                 failed_actions[sig] = tool_result[:500]
                 pending_failures[failure_key] = tool_result[:500]
@@ -813,7 +842,11 @@ class AgentOrchestrator:
                         tool_result += f"\nCould not read current file contents: {exc}"
             else:
                 pending_failures.pop(failure_key, None)
-                if action.tool in ("write_file", "edit_file") and path and path not in modified_paths:
+                if (
+                    action.tool in ("write_file", "edit_file")
+                    and path
+                    and path not in modified_paths
+                ):
                     modified_paths.append(path)
                 if action.tool in ("write_file", "edit_file"):
                     successful_actions[sig] = tool_result
@@ -823,7 +856,9 @@ class AgentOrchestrator:
                             expected_contents[path] = content
                     elif path:
                         try:
-                            expected_contents[path] = read_file(path, project_root=self.project_root)
+                            expected_contents[path] = read_file(
+                                path, project_root=self.project_root
+                            )
                         except Exception:
                             pass
 
@@ -880,7 +915,9 @@ class AgentOrchestrator:
                     return summary
                 feedback = verification
                 if not content_matches:
-                    feedback += "\nThe file on disk does not match the content written by the agent."
+                    feedback += (
+                        "\nThe file on disk does not match the content written by the agent."
+                    )
                 recovery = self._recover_create_file(
                     task,
                     ref_file,
@@ -935,8 +972,7 @@ class AgentOrchestrator:
             if len(matches) > 1:
                 choices = "\n".join(f"- {p}" for p in matches)
                 return (
-                    f"Multiple files match '{ref_file}'. "
-                    f"Please specify a relative path:\n{choices}"
+                    f"Multiple files match '{ref_file}'. Please specify a relative path:\n{choices}"
                 )
             return self.explain_file(matches[0])
 

@@ -76,6 +76,7 @@ ARCHITECTURE_PRIORITY_FILES = (
     "AGENTS.md",
 )
 
+
 @dataclass(frozen=True, slots=True)
 class ProjectContext:
     """Immutable snapshot of the relevant project information."""
@@ -138,19 +139,21 @@ class ProjectContextBuilder:
         try:
             root = Path(project_root).resolve(strict=True)
         except (OSError, RuntimeError) as exc:
-            raise ProjectContextError(
-                f"Cannot resolve project root: {project_root}"
-            ) from exc
+            raise ProjectContextError(f"Cannot resolve project root: {project_root}") from exc
 
         if not root.is_dir():
-            raise ProjectContextError(
-                f"Project root is not a directory: {root}"
-            )
+            raise ProjectContextError(f"Project root is not a directory: {root}")
 
         self.max_files = max_files if max_files is not None else settings.max_project_files
-        self.max_file_bytes = max_file_bytes if max_file_bytes is not None else settings.max_file_bytes
-        self.max_file_chars = max_file_chars if max_file_chars is not None else settings.max_file_chars
-        self.max_context_chars = max_context_chars if max_context_chars is not None else settings.max_context_chars
+        self.max_file_bytes = (
+            max_file_bytes if max_file_bytes is not None else settings.max_file_bytes
+        )
+        self.max_file_chars = (
+            max_file_chars if max_file_chars is not None else settings.max_file_chars
+        )
+        self.max_context_chars = (
+            max_context_chars if max_context_chars is not None else settings.max_context_chars
+        )
 
         if self.max_files < 1:
             raise ValueError("max_files must be positive.")
@@ -292,9 +295,9 @@ class ProjectContextBuilder:
             for f in sorted(available_files):
                 if f not in chosen_set and "/" not in f and "\\" not in f:
                     lower = f.lower()
-                    if lower.startswith(("readme", "agent", "license", "contributing")) or lower.endswith(
-                        (".toml", ".json", ".yaml", ".yml", ".ini", ".cfg", ".py")
-                    ):
+                    if lower.startswith(
+                        ("readme", "agent", "license", "contributing")
+                    ) or lower.endswith((".toml", ".json", ".yaml", ".yml", ".ini", ".cfg", ".py")):
                         chosen.append(f)
                         chosen_set.add(f)
 
@@ -356,7 +359,7 @@ class ProjectContextBuilder:
             # Bound individual file size to allow multi-file representation
             file_truncated = False
             if len(content) > self.max_file_chars:
-                content = content[:self.max_file_chars] + "\n[File content truncated...]"
+                content = content[: self.max_file_chars] + "\n[File content truncated...]"
                 file_truncated = True
 
             header = f"\n--- FILE: {relative_path} ---\n"

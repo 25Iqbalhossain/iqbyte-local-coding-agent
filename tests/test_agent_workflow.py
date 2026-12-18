@@ -88,7 +88,9 @@ def test_create_file_recovers_from_placeholder_list_directory(tmp_path: Path, mo
     mock_model.generate_chat.side_effect = [list_action, generated_code]
 
     orchestrator = AgentOrchestrator(model=mock_model, project_root=tmp_path)
-    monkeypatch.setattr(orchestrator, "_verify_and_repair", lambda _paths: (True, "Verified test file."))
+    monkeypatch.setattr(
+        orchestrator, "_verify_and_repair", lambda _paths: (True, "Verified test file.")
+    )
     result = orchestrator.execute("Create graph.py with BFS and DFS implementations.")
 
     created_file = tmp_path / "graph.py"
@@ -106,7 +108,7 @@ def test_create_file_recovers_from_placeholder_list_directory(tmp_path: Path, mo
 def test_repeated_response_recovers_creates_and_runs_requested_graph_file(tmp_path: Path):
     mock_model = MagicMock(spec=LocalModel)
     repeated_response = "I should inspect the project before creating the requested file."
-    generated_code = '''from collections import deque
+    generated_code = """from collections import deque
 
 
 class Graph:
@@ -151,7 +153,7 @@ if __name__ == "__main__":
         graph.add_edge(*edge)
     print("BFS:", graph.bfs("A"))
     print("DFS:", graph.dfs("A"))
-'''
+"""
     mock_model.generate_chat.side_effect = [
         repeated_response,
         repeated_response,
@@ -182,13 +184,13 @@ if __name__ == "__main__":
 
 
 def test_failed_created_file_verification_uses_targeted_recovery(tmp_path: Path, monkeypatch):
-    initial_source = '''class Graph:
+    initial_source = """class Graph:
     def bfs(self, start):
         return [start]
 
     def dfs(self, start):
         return [start]
-'''
+"""
     corrected_source = initial_source + "\n\n# corrected implementation\n"
     write_action = json.dumps(
         {
@@ -251,7 +253,9 @@ def test_create_file_write_is_pinned_to_requested_path_and_finishes(tmp_path: Pa
     )
     mock_model.generate_chat.return_value = write_action
     orchestrator = AgentOrchestrator(model=mock_model, project_root=tmp_path)
-    monkeypatch.setattr(orchestrator, "_verify_and_repair", lambda _paths: (True, "Verified test file."))
+    monkeypatch.setattr(
+        orchestrator, "_verify_and_repair", lambda _paths: (True, "Verified test file.")
+    )
 
     result = orchestrator.execute("Create graph.py with a BFS function.")
 
@@ -314,7 +318,9 @@ def test_agent_workflow_malformed_json_recovery(tmp_path: Path):
     """Verify agent recovers when model emits malformed JSON on first try."""
     mock_model = MagicMock(spec=LocalModel)
 
-    malformed_output = "Sure! Here is the action:\n```json\n{ tool: write_file, arguments: missing_quotes }\n```"
+    malformed_output = (
+        "Sure! Here is the action:\n```json\n{ tool: write_file, arguments: missing_quotes }\n```"
+    )
     valid_finish = json.dumps(
         {
             "thought": "Corrected format.",
@@ -500,7 +506,7 @@ def test_whole_project_evidence_gathering_does_not_modify_files(tmp_path: Path):
 
 def test_acceptance_create_file_from_code_response(tmp_path: Path):
     """Acceptance Test: Model responds with plain python code for file creation.
-    
+
     The agent must:
     - Recognize a file-creation task.
     - Generate valid Python code.
@@ -521,6 +527,7 @@ def test_acceptance_create_file_from_code_response(tmp_path: Path):
     orchestrator = AgentOrchestrator(model=mock_model, project_root=tmp_path)
 
     steps = []
+
     def on_step(thought: str, action: object, result: str) -> None:
         steps.append((thought, action, result))
 
@@ -589,7 +596,10 @@ def test_create_unnamed_python_file_from_plain_code_response(tmp_path: Path):
     assert "def bfs(" in contents and "def dfs(" in contents
     assert target.resolve().is_relative_to(tmp_path.resolve())
     assert "verified on disk" in result.lower()
-    assert any(entry.tool_name == "write_file" and entry.success for entry in orchestrator.audit_log.entries)
+    assert any(
+        entry.tool_name == "write_file" and entry.success
+        for entry in orchestrator.audit_log.entries
+    )
     assert mock_model.generate_chat.call_count == 1
 
 
@@ -615,7 +625,11 @@ def test_create_write_failure_is_reported_with_filesystem_error(tmp_path: Path, 
         "```python\ndef bfs(graph, start):\n    return [start]\n```",
     ]
     orchestrator = AgentOrchestrator(model=mock_model, project_root=tmp_path)
-    monkeypatch.setattr(orchestrator.tools, "execute", lambda *_args, **_kwargs: "Tool 'write_file' failed: disk is full")
+    monkeypatch.setattr(
+        orchestrator.tools,
+        "execute",
+        lambda *_args, **_kwargs: "Tool 'write_file' failed: disk is full",
+    )
 
     result = orchestrator.execute("Create a Python file implementing BFS and DFS algorithms.")
 
@@ -629,7 +643,10 @@ def test_repeated_successful_write_is_not_executed_twice(tmp_path: Path):
     write = json.dumps(
         {
             "tool": "write_file",
-            "arguments": {"path": "graph.py", "content": "def bfs(graph, start):\n    return [start]\n"},
+            "arguments": {
+                "path": "graph.py",
+                "content": "def bfs(graph, start):\n    return [start]\n",
+            },
         }
     )
     mock_model.generate_chat.side_effect = [write, write, write]
@@ -637,7 +654,9 @@ def test_repeated_successful_write_is_not_executed_twice(tmp_path: Path):
 
     result = orchestrator.run_agent("Create graph.py with a BFS function")
 
-    write_entries = [entry for entry in orchestrator.audit_log.entries if entry.tool_name == "write_file"]
+    write_entries = [
+        entry for entry in orchestrator.audit_log.entries if entry.tool_name == "write_file"
+    ]
     assert len(write_entries) == 1
     assert (tmp_path / "graph.py").is_file()
     assert "verified on disk" in result.lower()
@@ -647,8 +666,18 @@ def test_repeated_successful_write_is_not_executed_twice(tmp_path: Path):
 def test_multiple_requested_files_are_all_written_and_verified(tmp_path: Path):
     mock_model = MagicMock(spec=LocalModel)
     writes = [
-        json.dumps({"tool": "write_file", "arguments": {"path": "first.py", "content": "def first():\n    return 1\n"}}),
-        json.dumps({"tool": "write_file", "arguments": {"path": "second.py", "content": "def second():\n    return 2\n"}}),
+        json.dumps(
+            {
+                "tool": "write_file",
+                "arguments": {"path": "first.py", "content": "def first():\n    return 1\n"},
+            }
+        ),
+        json.dumps(
+            {
+                "tool": "write_file",
+                "arguments": {"path": "second.py", "content": "def second():\n    return 2\n"},
+            }
+        ),
         json.dumps({"tool": "finish", "arguments": {"summary": "Both modules created."}}),
     ]
     mock_model.generate_chat.side_effect = writes
@@ -664,11 +693,21 @@ def test_multiple_requested_files_are_all_written_and_verified(tmp_path: Path):
 
 def test_cli_creation_completion_requires_verification(tmp_path: Path, monkeypatch):
     mock_model = MagicMock(spec=LocalModel)
-    write = json.dumps({"tool": "write_file", "arguments": {"path": "graph.py", "content": "def bfs(graph, start):\n    return [start]\n"}})
+    write = json.dumps(
+        {
+            "tool": "write_file",
+            "arguments": {
+                "path": "graph.py",
+                "content": "def bfs(graph, start):\n    return [start]\n",
+            },
+        }
+    )
     finish = json.dumps({"tool": "finish", "arguments": {"summary": "Done."}})
     mock_model.generate_chat.side_effect = [write, finish]
     orchestrator = AgentOrchestrator(model=mock_model, project_root=tmp_path, max_iterations=2)
-    monkeypatch.setattr(orchestrator, "_verify_and_repair", lambda _paths: (False, "forced verification failure"))
+    monkeypatch.setattr(
+        orchestrator, "_verify_and_repair", lambda _paths: (False, "forced verification failure")
+    )
 
     result = orchestrator.run_agent("Create graph.py with BFS")
 
@@ -702,12 +741,7 @@ def test_acceptance_create_file_refuses_silent_overwrite_when_exists(tmp_path: P
 def test_acceptance_create_file_nested_path(tmp_path: Path):
     """Verify file creation with nested path creates parent directories and verifies."""
     mock_model = MagicMock(spec=LocalModel)
-    mock_model.generate_chat.return_value = (
-        "```python\n"
-        "def calculate():\n"
-        "    return 100\n"
-        "```"
-    )
+    mock_model.generate_chat.return_value = "```python\ndef calculate():\n    return 100\n```"
 
     orchestrator = AgentOrchestrator(model=mock_model, project_root=tmp_path)
     result = orchestrator.execute("Create src/utils/calc.py with calculate function")
@@ -772,7 +806,9 @@ def test_e2e_regression_backpropagation_request(tmp_path: Path):
     from coder.agent.intent import QueryIntent, detect_intent
     from coder.safety.permissions import ApprovalPolicy
 
-    request_prompt = "tell me about backproporagartion with example and create a file backpropragtion.py"
+    request_prompt = (
+        "tell me about backproporagartion with example and create a file backpropragtion.py"
+    )
 
     # 1. Intent recognition: educational task with file creation recognized
     intent, ref_file = detect_intent(request_prompt)
@@ -783,7 +819,9 @@ def test_e2e_regression_backpropagation_request(tmp_path: Path):
     stem = ref_file.rsplit(".", 1)[0]
     expected_term = "backpropagation"
     close_matches = difflib.get_close_matches(stem.lower(), [expected_term], cutoff=0.7)
-    assert expected_term in close_matches, "Spelling evaluator should detect 'backpropragtion' as a typo of 'backpropagation'"
+    assert expected_term in close_matches, (
+        "Spelling evaluator should detect 'backpropragtion' as a typo of 'backpropagation'"
+    )
 
     # 3. Policy & Confirmation:
     # If file exists without overwrite, policy requires confirmation or aborts
@@ -805,19 +843,19 @@ def test_e2e_regression_backpropagation_request(tmp_path: Path):
 
     backprop_code = (
         '"""Educational example of backpropagation with gradient descent."""\n\n'
-        'def sigmoid(x: float) -> float:\n'
-        '    import math\n'
-        '    return 1.0 / (1.0 + math.exp(-x))\n\n'
-        'def sigmoid_derivative(output: float) -> float:\n'
-        '    return output * (1.0 - output)\n\n'
-        'def train_step(x: float, y_true: float, weight: float, lr: float = 0.1) -> float:\n'
-        '    # Forward pass\n'
-        '    y_pred = sigmoid(x * weight)\n'
-        '    # Error & gradient via backpropagation\n'
-        '    error = y_pred - y_true\n'
-        '    gradient = error * sigmoid_derivative(y_pred) * x\n'
-        '    # Update weight\n'
-        '    return weight - lr * gradient\n'
+        "def sigmoid(x: float) -> float:\n"
+        "    import math\n"
+        "    return 1.0 / (1.0 + math.exp(-x))\n\n"
+        "def sigmoid_derivative(output: float) -> float:\n"
+        "    return output * (1.0 - output)\n\n"
+        "def train_step(x: float, y_true: float, weight: float, lr: float = 0.1) -> float:\n"
+        "    # Forward pass\n"
+        "    y_pred = sigmoid(x * weight)\n"
+        "    # Error & gradient via backpropagation\n"
+        "    error = y_pred - y_true\n"
+        "    gradient = error * sigmoid_derivative(y_pred) * x\n"
+        "    # Update weight\n"
+        "    return weight - lr * gradient\n"
     )
 
     action_write = json.dumps(
@@ -884,5 +922,3 @@ def test_e2e_regression_backpropagation_request(tmp_path: Path):
     assert "backpropagation" in summary.lower()
     assert "verified on disk" in summary.lower()
     assert target_file.resolve().as_posix() in summary
-
-

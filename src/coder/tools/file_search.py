@@ -119,7 +119,10 @@ def find_files(
 
             # Case 2: Nested path suffix match (e.g. "agent/orchestrator.py")
             else:
-                if len(rel_parts) >= len(norm_parts) and rel_parts[-len(norm_parts):] == norm_parts:
+                if (
+                    len(rel_parts) >= len(norm_parts)
+                    and rel_parts[-len(norm_parts) :] == norm_parts
+                ):
                     matches.append(rel.as_posix())
                     if len(matches) >= max_results:
                         return matches

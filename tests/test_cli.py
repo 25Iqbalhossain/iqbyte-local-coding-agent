@@ -263,13 +263,17 @@ def test_cli_create_file_runs_orchestrator(monkeypatch: pytest.MonkeyPatch, tmp_
     monkeypatch.chdir(tmp_path)
 
     runner = CliRunner()
-    result = runner.invoke(app, ["-p", "Create add.py with a function named add(a, b) that returns a + b."])
+    result = runner.invoke(
+        app, ["-p", "Create add.py with a function named add(a, b) that returns a + b."]
+    )
     assert result.exit_code == 0
     assert (tmp_path / "add.py").exists()
     assert "def add(a, b):" in (tmp_path / "add.py").read_text(encoding="utf-8")
 
 
-def test_cli_creates_file_for_request_without_filename(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+def test_cli_creates_file_for_request_without_filename(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
     from coder.inference.local_model import LocalModel
 
     mock_model = MagicMock(spec=LocalModel)

@@ -75,7 +75,12 @@ def test_verification_report_diagnostics():
         file_path="src/main.py",
         checks=[
             CheckResult(name="syntax", passed=True, output="Valid syntax."),
-            CheckResult(name="lint", passed=False, output="Violations found.", error="F401 unused import 'os'"),
+            CheckResult(
+                name="lint",
+                passed=False,
+                output="Violations found.",
+                error="F401 unused import 'os'",
+            ),
         ],
         passed=False,
         summary="Verification failed on: lint",
@@ -174,13 +179,19 @@ def test_bounded_repair_rejects_tool_action_payload_without_overwriting(project_
     assert (project_dir / "good.py").read_text(encoding="utf-8") == original
 
 
-def test_test_runner_reports_collection_import_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+def test_test_runner_reports_collection_import_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
     class FakePolicy:
         def __init__(self, **kwargs):
             pass
 
         def run_command(self, command, max_output_chars):
-            return 2, "ERROR collecting tests/test_sample.py\nImportError: cannot import name 'missing' from 'sample'", ""
+            return (
+                2,
+                "ERROR collecting tests/test_sample.py\nImportError: cannot import name 'missing' from 'sample'",
+                "",
+            )
 
     monkeypatch.setattr(test_runner, "CommandPolicy", FakePolicy)
     result = test_runner.run_tests(project_root=tmp_path)
@@ -189,7 +200,9 @@ def test_test_runner_reports_collection_import_error(tmp_path: Path, monkeypatch
     assert "collection failed" in result["summary"]
 
 
-def test_test_runner_distinguishes_assertion_failure(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+def test_test_runner_distinguishes_assertion_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
     class FakePolicy:
         def __init__(self, **kwargs):
             pass

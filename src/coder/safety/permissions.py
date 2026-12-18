@@ -60,14 +60,18 @@ class ApprovalPolicy:
             try:
                 resolved = p.resolve()
                 if not resolved.is_relative_to(self.project_root):
-                    raise PermissionDeniedError(f"Access denied: path '{path}' is outside project root.")
+                    raise PermissionDeniedError(
+                        f"Access denied: path '{path}' is outside project root."
+                    )
             except (OSError, RuntimeError) as exc:
                 raise PermissionDeniedError(f"Invalid path: {path}") from exc
         else:
             try:
                 resolved = (self.project_root / p).resolve()
                 if not resolved.is_relative_to(self.project_root):
-                    raise PermissionDeniedError(f"Access denied: path traversal detected in '{path}'.")
+                    raise PermissionDeniedError(
+                        f"Access denied: path traversal detected in '{path}'."
+                    )
             except (OSError, RuntimeError) as exc:
                 raise PermissionDeniedError(f"Invalid path: {path}") from exc
 
@@ -115,6 +119,4 @@ class ApprovalPolicy:
             return True
 
         # If no confirmation callback and not auto-approved, raise PermissionDeniedError
-        raise PermissionDeniedError(
-            f"Operation requires explicit approval: {description}"
-        )
+        raise PermissionDeniedError(f"Operation requires explicit approval: {description}")

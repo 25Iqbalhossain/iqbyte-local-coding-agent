@@ -24,18 +24,12 @@ def dfs(graph, start_node, visited=None):
         for neighbor in graph[start_node]:
             dfs(graph, neighbor, visited)
 
+
 # Example usage:
-graph = {
-    'A': ['B', 'C'],
-    'B': ['D', 'E'],
-    'C': ['F'],
-    'D': [],
-    'E': ['F'],
-    'F': []
-}
+graph = {"A": ["B", "C"], "B": ["D", "E"], "C": ["F"], "D": [], "E": ["F"], "F": []}
 
 print("BFS traversal:")
-bfs(graph, 'A')
+bfs(graph, "A")
 
 print("DFS traversal:")
-dfs(graph, 'A')
+dfs(graph, "A")

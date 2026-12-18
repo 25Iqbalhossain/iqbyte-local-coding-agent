@@ -309,7 +309,11 @@ class BenchmarkRunner:
             "",
             "## Summary Metrics",
             "",
-            "| Metric | 3B Model (`" + summary_3b.model_name + "`) | 7B Model (`" + summary_7b.model_name + "`) | Delta |",
+            "| Metric | 3B Model (`"
+            + summary_3b.model_name
+            + "`) | 7B Model (`"
+            + summary_7b.model_name
+            + "`) | Delta |",
             "| :--- | :---: | :---: | :---: |",
             f"| **Pass Rate** | {summary_3b.pass_rate * 100:.1f}% ({summary_3b.passed_tasks}/{summary_3b.total_tasks}) | {summary_7b.pass_rate * 100:.1f}% ({summary_7b.passed_tasks}/{summary_7b.total_tasks}) | {(summary_7b.pass_rate - summary_3b.pass_rate) * 100:+.1f}% |",
             f"| **Average Latency** | {summary_3b.avg_latency_seconds:.2f}s | {summary_7b.avg_latency_seconds:.2f}s | {summary_7b.avg_latency_seconds - summary_3b.avg_latency_seconds:+.2f}s |",

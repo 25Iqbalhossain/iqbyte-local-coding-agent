@@ -41,15 +41,24 @@ RUN_TESTS_PATTERNS = [
 
 # Plan creation patterns
 PLAN_PATTERNS = [
-    re.compile(r"\b(?:create|make|generate|provide|give\s+me|draw\s+up)\s+(?:an?\s+)?(?:implementation\s+)?plan\b", re.IGNORECASE),
-    re.compile(r"\bplan\s+(?:how\s+to\s+|for\s+)?(?:implementing|creating|building|adding|refactoring)\b", re.IGNORECASE),
+    re.compile(
+        r"\b(?:create|make|generate|provide|give\s+me|draw\s+up)\s+(?:an?\s+)?(?:implementation\s+)?plan\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\bplan\s+(?:how\s+to\s+|for\s+)?(?:implementing|creating|building|adding|refactoring)\b",
+        re.IGNORECASE,
+    ),
     re.compile(r"^/plan\b", re.IGNORECASE),
     re.compile(r"\bstep[- ]by[- ]step\s+plan\b", re.IGNORECASE),
 ]
 
 # Debug / fix bug patterns
 DEBUG_PATTERNS = [
-    re.compile(r"\b(?:fix|debug|troubleshoot|resolve)\s+(?:this\s+|the\s+)?(?:bug|error|issue|problem|failure|traceback|exception)\b", re.IGNORECASE),
+    re.compile(
+        r"\b(?:fix|debug|troubleshoot|resolve)\s+(?:this\s+|the\s+)?(?:bug|error|issue|problem|failure|traceback|exception)\b",
+        re.IGNORECASE,
+    ),
     re.compile(r"\b(?:fix|solve)\s+(?:the\s+)?failing\s+tests?\b", re.IGNORECASE),
     re.compile(r"\bwhy\s+is\s+(?:this|the\s+test|it)\s+failing\b", re.IGNORECASE),
     re.compile(r"^fix this bug\b", re.IGNORECASE),
@@ -57,9 +66,18 @@ DEBUG_PATTERNS = [
 
 # Code search patterns
 SEARCH_PATTERNS = [
-    re.compile(r"\b(?:search|find|grep|look)\s+(?:for\s+)?(?:code|symbol|function|class|method|definition|usages?|references?|occurrences?)\b", re.IGNORECASE),
-    re.compile(r"\b(?:search|grep)\s+(?:the\s+)?(?:codebase|repo|repository|project)\s+for\b", re.IGNORECASE),
-    re.compile(r"\b(?:search|find|grep|look)\s+(?:for\s+)?[\w_.-]+\s+(?:in|across)\s+(?:the\s+)?(?:codebase|repo|repository|project|files)\b", re.IGNORECASE),
+    re.compile(
+        r"\b(?:search|find|grep|look)\s+(?:for\s+)?(?:code|symbol|function|class|method|definition|usages?|references?|occurrences?)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:search|grep)\s+(?:the\s+)?(?:codebase|repo|repository|project)\s+for\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:search|find|grep|look)\s+(?:for\s+)?[\w_.-]+\s+(?:in|across)\s+(?:the\s+)?(?:codebase|repo|repository|project|files)\b",
+        re.IGNORECASE,
+    ),
     re.compile(r"\bwhere\s+is\s+[\w_]+\s+(?:defined|used|implemented)\b", re.IGNORECASE),
     re.compile(r"\bfind\s+(?:all\s+)?(?:references|usages)\s+of\b", re.IGNORECASE),
 ]
@@ -84,9 +102,7 @@ CREATE_FILE_PATTERNS = [
         re.IGNORECASE,
     ),
     re.compile(
-        r"\b(?:create|write|make|generate|touch)\s+[`'\"]?("
-        + PATH_PATTERN_STR
-        + r")[`'\"]?",
+        r"\b(?:create|write|make|generate|touch)\s+[`'\"]?(" + PATH_PATTERN_STR + r")[`'\"]?",
         re.IGNORECASE,
     ),
     re.compile(
@@ -156,48 +172,114 @@ def _infer_creation_filename(prompt: str) -> str:
             break
     return f"{stem}{extension}"
 
+
 # Edit file actions
 EDIT_FILE_PATTERNS = [
-    re.compile(r"\b(?:edit|modify|update|change|refactor|patch|rewrite|replace\s+in)\s+[\w.-]+\.(?:py|md|txt|json|toml|yaml|yml|js|ts)\b", re.IGNORECASE),
+    re.compile(
+        r"\b(?:edit|modify|update|change|refactor|patch|rewrite|replace\s+in)\s+[\w.-]+\.(?:py|md|txt|json|toml|yaml|yml|js|ts)\b",
+        re.IGNORECASE,
+    ),
     re.compile(r"\b(?:edit|modify|update|change|refactor)\s+(?:the\s+)?file\b", re.IGNORECASE),
 ]
 
 # Feature implementation patterns
 IMPLEMENT_PATTERNS = [
-    re.compile(r"\b(?:implement|build|develop)\s+(?:a\s+|an\s+|the\s+)?(?:new\s+)?feature\b", re.IGNORECASE),
+    re.compile(
+        r"\b(?:implement|build|develop)\s+(?:a\s+|an\s+|the\s+)?(?:new\s+)?feature\b", re.IGNORECASE
+    ),
     re.compile(r"\badd\s+support\s+for\b", re.IGNORECASE),
 ]
 
 # Patterns that specifically signal architecture inquiries
 ARCHITECTURE_PATTERNS = [
-    re.compile(r"\b(?:project|system|codebase|app|application|repo|repository)\s+architecture\b", re.IGNORECASE),
-    re.compile(r"\barchitecture\s+of\s+(?:the\s+|this\s+)?(?:project|system|codebase|repo|repository|app|application)\b", re.IGNORECASE),
+    re.compile(
+        r"\b(?:project|system|codebase|app|application|repo|repository)\s+architecture\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\barchitecture\s+of\s+(?:the\s+|this\s+)?(?:project|system|codebase|repo|repository|app|application)\b",
+        re.IGNORECASE,
+    ),
     re.compile(r"\b(?:system|high[- ]level|application|software)\s+design\b", re.IGNORECASE),
-    re.compile(r"\bhow\s+does\s+(?:the\s+|this\s+)?(?:entire\s+|whole\s+)?(?:system|application)\s+work\b", re.IGNORECASE),
-    re.compile(r"\bhow\s+is\s+(?:the\s+|this\s+)?(?:project|codebase|repo|repository|system|app|application)\s+(?:structured|organized|architected)\b", re.IGNORECASE),
+    re.compile(
+        r"\bhow\s+does\s+(?:the\s+|this\s+)?(?:entire\s+|whole\s+)?(?:system|application)\s+work\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\bhow\s+is\s+(?:the\s+|this\s+)?(?:project|codebase|repo|repository|system|app|application)\s+(?:structured|organized|architected)\b",
+        re.IGNORECASE,
+    ),
     re.compile(r"\b(?:project|codebase|module|system)\s+structure\b", re.IGNORECASE),
-    re.compile(r"\b(?:explain|describe|tell\s+me\s+about|what\s+is)\s+(?:the\s+|this\s+)?(?:project\s+|system\s+|codebase\s+)?architecture\b", re.IGNORECASE),
-    re.compile(r"\bhow\s+do\s+(?:the\s+)?(?:components|modules|parts)\s+(?:fit\s+together|interact|communicate|work\s+together)\b", re.IGNORECASE),
-    re.compile(r"\bhow\s+does\s+(?:this|the)\s+(?:project|codebase|repo|repository|system|application)\s+(?:handle|manage|implement|configure|use|support|store|load|route|track|validate|enforce)\b", re.IGNORECASE),
-    re.compile(r"\bwhere\s+(?:is|are)\s+(?:the\s+)?(?:main\s+)?(?:application\s+)?entry[- ]point\b", re.IGNORECASE),
-    re.compile(r"\bhow\s+does\s+(?:the\s+)?[A-Z][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?\s+(?:work|handle|manage|route|interact|communicate|fit)\b", re.IGNORECASE),
-    re.compile(r"\b(?:where|how)\s+(?:does|do|is|are)\s+(?:the\s+)?(?:checkpoint|authentication|authorization|routing|configuration|context|indexing|deployment|training|verification)\b", re.IGNORECASE),
+    re.compile(
+        r"\b(?:explain|describe|tell\s+me\s+about|what\s+is)\s+(?:the\s+|this\s+)?(?:project\s+|system\s+|codebase\s+)?architecture\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\bhow\s+do\s+(?:the\s+)?(?:components|modules|parts)\s+(?:fit\s+together|interact|communicate|work\s+together)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\bhow\s+does\s+(?:this|the)\s+(?:project|codebase|repo|repository|system|application)\s+(?:handle|manage|implement|configure|use|support|store|load|route|track|validate|enforce)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\bwhere\s+(?:is|are)\s+(?:the\s+)?(?:main\s+)?(?:application\s+)?entry[- ]point\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\bhow\s+does\s+(?:the\s+)?[A-Z][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?\s+(?:work|handle|manage|route|interact|communicate|fit)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:where|how)\s+(?:does|do|is|are)\s+(?:the\s+)?(?:checkpoint|authentication|authorization|routing|configuration|context|indexing|deployment|training|verification)\b",
+        re.IGNORECASE,
+    ),
 ]
 
 # Patterns that signal whole-project inquiries
 PROJECT_OVERVIEW_PATTERNS = [
-    re.compile(r"\b(?:tell\s+me\s+about|explain|describe|summarize)\s+(?:this\s+|the\s+)?(?:whole\s+|entire\s+)?(?:project|repo|repository|codebase|app|application)\b", re.IGNORECASE),
-    re.compile(r"\bwhat\s+(?:am\s+i|are\s+we|is\s+this\s+project|is\s+being)\s+(?:building|built|working\s+on)\b", re.IGNORECASE),
-    re.compile(r"\bwhat\s+does\s+(?:this\s+|the\s+)?(?:whole\s+|entire\s+)?(?:project|repo|repository|codebase|app|application|system)\s+do\b", re.IGNORECASE),
-    re.compile(r"\b(?:explain|describe|what\s+(?:does|do|are|is))\s+(?:what\s+)?(?:the\s+)?(?:each|all|every|main|key)?\s*modules?\b", re.IGNORECASE),
+    re.compile(
+        r"\b(?:tell\s+me\s+about|explain|describe|summarize)\s+(?:this\s+|the\s+)?(?:whole\s+|entire\s+)?(?:project|repo|repository|codebase|app|application)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\bwhat\s+(?:am\s+i|are\s+we|is\s+this\s+project|is\s+being)\s+(?:building|built|working\s+on)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\bwhat\s+does\s+(?:this\s+|the\s+)?(?:whole\s+|entire\s+)?(?:project|repo|repository|codebase|app|application|system)\s+do\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:explain|describe|what\s+(?:does|do|are|is))\s+(?:what\s+)?(?:the\s+)?(?:each|all|every|main|key)?\s*modules?\b",
+        re.IGNORECASE,
+    ),
     re.compile(r"\bwhat\s+modules\b", re.IGNORECASE),
     re.compile(r"\bwhat\s+does\s+each\s+module\s+do\b", re.IGNORECASE),
-    re.compile(r"\bhow\s+does\s+(?:the\s+|this\s+)?(?:entire\s+|whole\s+)?(?:project|codebase|repo|repository|application|app|thing|system)\s+work\b", re.IGNORECASE),
-    re.compile(r"\b(?:(?:project|codebase|repo|repository|system)\s+overview|overview\s+of\s+(?:this\s+|the\s+)?(?:project|codebase|repo|repository|system))\b", re.IGNORECASE),
-    re.compile(r"\b(?:give|provide|show)\s+(?:me\s+)?(?:a\s+|an\s+)?(?:project\s+|codebase\s+)?overview(?:\s+of\s+(?:this\s+|the\s+)?(?:project|codebase|repo|repository|system))?\b", re.IGNORECASE),
-    re.compile(r"\bwalk\s+me\s+through\s+(?:this\s+|the\s+)?(?:project|codebase|repo|repository)\b", re.IGNORECASE),
-    re.compile(r"\bwhat\s+is\s+this\s+(?:project|repo|repository|codebase|app|application)(?:\s+about)?\b", re.IGNORECASE),
-    re.compile(r"\bwhat\s+is\s+the\s+purpose\s+of\s+(?:this\s+|the\s+)?(?:project|repo|repository|codebase|app|application)\b", re.IGNORECASE),
+    re.compile(
+        r"\bhow\s+does\s+(?:the\s+|this\s+)?(?:entire\s+|whole\s+)?(?:project|codebase|repo|repository|application|app|thing|system)\s+work\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:(?:project|codebase|repo|repository|system)\s+overview|overview\s+of\s+(?:this\s+|the\s+)?(?:project|codebase|repo|repository|system))\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:give|provide|show)\s+(?:me\s+)?(?:a\s+|an\s+)?(?:project\s+|codebase\s+)?overview(?:\s+of\s+(?:this\s+|the\s+)?(?:project|codebase|repo|repository|system))?\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\bwalk\s+me\s+through\s+(?:this\s+|the\s+)?(?:project|codebase|repo|repository)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\bwhat\s+is\s+this\s+(?:project|repo|repository|codebase|app|application)(?:\s+about)?\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\bwhat\s+is\s+the\s+purpose\s+of\s+(?:this\s+|the\s+)?(?:project|repo|repository|codebase|app|application)\b",
+        re.IGNORECASE,
+    ),
     re.compile(r"\bwhole[- ]project\b", re.IGNORECASE),
 ]
 
@@ -250,11 +332,15 @@ def detect_intent(
                 target = match.group(1).strip().strip("'\"`")
                 if target.startswith(("./", ".\\")):
                     target = target[2:]
-            if not target and any(pattern.search(normalized) for pattern in CREATE_FILE_WITHOUT_PATH_PATTERNS):
+            if not target and any(
+                pattern.search(normalized) for pattern in CREATE_FILE_WITHOUT_PATH_PATTERNS
+            ):
                 target = _infer_creation_filename(normalized)
             return QueryIntent.CREATE_FILE, target
 
-    if not has_file and any(pattern.search(normalized) for pattern in CREATE_FILE_WITHOUT_PATH_PATTERNS):
+    if not has_file and any(
+        pattern.search(normalized) for pattern in CREATE_FILE_WITHOUT_PATH_PATTERNS
+    ):
         return QueryIntent.CREATE_FILE, _infer_creation_filename(normalized)
 
     # Check for prompt like "Can you write Python code that makes an add.py condition..."
@@ -262,10 +348,38 @@ def detect_intent(
     if (
         has_file
         and (
-            any(verb in lower for verb in ("create", "write", "make", "generate", "add", "new file", "touch", "save to", "put into", "build", "implement", "develop"))
+            any(
+                verb in lower
+                for verb in (
+                    "create",
+                    "write",
+                    "make",
+                    "generate",
+                    "add",
+                    "new file",
+                    "touch",
+                    "save to",
+                    "put into",
+                    "build",
+                    "implement",
+                    "develop",
+                )
+            )
             or lower.startswith("add ")
         )
-        and not any(v in lower for v in ("explain", "review", "what does", "walk through", "describe", "analyze", "how does", "what is"))
+        and not any(
+            v in lower
+            for v in (
+                "explain",
+                "review",
+                "what does",
+                "walk through",
+                "describe",
+                "analyze",
+                "how does",
+                "what is",
+            )
+        )
     ):
         clean_target = referenced_file
         if clean_target and clean_target.startswith(("./", ".\\")):
@@ -279,7 +393,9 @@ def detect_intent(
 
     if (
         has_file
-        and any(verb in lower for verb in ("edit", "modify", "update", "change", "refactor", "patch"))
+        and any(
+            verb in lower for verb in ("edit", "modify", "update", "change", "refactor", "patch")
+        )
         and not any(v in lower for v in ("explain", "review", "what does", "describe"))
     ):
         return QueryIntent.EDIT_FILE, referenced_file

@@ -87,7 +87,9 @@ class Settings(BaseSettings):
     )
     enable_speculative_decoding: bool = Field(
         False,
-        validation_alias=AliasChoices("enable_speculative_decoding", "CODER_ENABLE_SPECULATIVE_DECODING"),
+        validation_alias=AliasChoices(
+            "enable_speculative_decoding", "CODER_ENABLE_SPECULATIVE_DECODING"
+        ),
     )
     max_repair_iterations: int = Field(
         3,

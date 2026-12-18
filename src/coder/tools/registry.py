@@ -91,7 +91,9 @@ class ToolRegistry:
 
         # Permission check
         desc = f"Execute tool '{tool_name}' with args {arguments}"
-        target_path = arguments.get("path") or arguments.get("file_path") or arguments.get("filename")
+        target_path = (
+            arguments.get("path") or arguments.get("file_path") or arguments.get("filename")
+        )
         try:
             self.approval_policy.request_permission(
                 tool.operation_type,
@@ -239,7 +241,10 @@ class ToolRegistry:
                 end_idx = len(lines) if end_line is None else min(len(lines), end_line)
                 selected = lines[start_idx:end_idx]
                 numbered = [f"{i + start_idx + 1:4d} | {line}" for i, line in enumerate(selected)]
-                return f"File: {target} (lines {start_line}-{end_idx} of {len(lines)})\n" + "\n".join(numbered)
+                return (
+                    f"File: {target} (lines {start_line}-{end_idx} of {len(lines)})\n"
+                    + "\n".join(numbered)
+                )
 
             return content
 

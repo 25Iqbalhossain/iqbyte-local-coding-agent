@@ -51,7 +51,9 @@ def test_task_evaluator_file_exists_and_contains(tmp_path: Path):
     assert any("does not exist" in f for f in fails)
 
     # 2. Success when file exists with valid syntax and content
-    (tmp_path / "math.py").write_text("def add(a: int, b: int) -> int:\n    return a + b\n", encoding="utf-8")
+    (tmp_path / "math.py").write_text(
+        "def add(a: int, b: int) -> int:\n    return a + b\n", encoding="utf-8"
+    )
     passed, fails = TaskEvaluator.evaluate(task, tmp_path, "Created math.py")
     assert passed is True
     assert len(fails) == 0

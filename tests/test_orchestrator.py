@@ -25,7 +25,10 @@ def test_extract_code_rejects_json_actions_and_invalid_python(tmp_path: Path):
     action = '{"thought":"write","tool":"write_file","arguments":{}}'
 
     assert orchestrator._extract_code_for_file(f"```json\n{action}\n```", "sample.py") is None
-    assert orchestrator._extract_code_for_file("```python\ndef broken(:\n    pass\n```", "sample.py") is None
+    assert (
+        orchestrator._extract_code_for_file("```python\ndef broken(:\n    pass\n```", "sample.py")
+        is None
+    )
     assert orchestrator._extract_code_for_file("```python\nx = 42\n```", "sample.py") == "x = 42\n"
 
 

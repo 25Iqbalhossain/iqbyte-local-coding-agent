@@ -117,9 +117,7 @@ def parse_action(text: str) -> AgentAction:
     if arguments is None:
         # Fallback: flat arguments in JSON object
         arguments = {
-            k: v
-            for k, v in data.items()
-            if k not in ("tool", "action", "name", "thought", "type")
+            k: v for k, v in data.items() if k not in ("tool", "action", "name", "thought", "type")
         }
 
     if not isinstance(arguments, dict):

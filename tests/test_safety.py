@@ -126,4 +126,3 @@ def test_false_success_claims_from_finish_without_execution(tmp_path: Path):
     assert not target_file.exists()
     # The summary from a false finish should NOT contain disk verification confirmation
     assert "verified on disk" not in summary.lower()
-

@@ -157,7 +157,11 @@ def test_context_limits_and_truncation(tmp_path: Path):
     assert context.truncated
     prompt = context.to_prompt_context()
     assert len(prompt) <= 1200
-    assert "[File content truncated...]" in prompt or "[Context truncated" in prompt or "truncated" in prompt.lower()
+    assert (
+        "[File content truncated...]" in prompt
+        or "[Context truncated" in prompt
+        or "truncated" in prompt.lower()
+    )
 
 
 def test_diagnostics_when_no_files_found(tmp_path: Path):
